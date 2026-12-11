@@ -1,5 +1,3 @@
-500;600;700&display=swap');
-
 :root{
   color-scheme:dark;
   --bg:#10131b;
@@ -193,3 +191,11 @@ body.light .dock-copy span{color:var(--muted)}
 .special-grid{gap:7px}
 .special-grid .station-card{background:#ffffff08}
 @media(max-width:600px){.special-section{padding:13px;margin:2px 0 21px}.special-heading h3{font-size:15px}.special-heading p{font-size:9px}}
+
+/* Selected station highlight; station rows have no play button */
+.station-card.selected,.station-card.selected:hover,.station-card.selected:focus-visible{
+ border-color:var(--cyan);background:linear-gradient(100deg,#1d3940,#202b3b);
+ box-shadow:inset 3px 0 0 var(--cyan),0 0 0 1px #75dce522;
+}
+.station-card.selected .station-details h3{color:var(--cyan)}
+.station-card .station-play,.station-card [data-play-button],.station-card .station-buttons{display:none!important}
