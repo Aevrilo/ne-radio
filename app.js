@@ -81,7 +81,9 @@
   function updateFavPlayer(){if(!state.current)return;const yes=state.favorites.has(state.current.stationuuid);$("playerFav").textContent=yes?"♥":"♡";$("playerFav").classList.toggle("saved",yes);}
   function toggleFav(uuid){if(state.favorites.has(uuid))state.favorites.delete(uuid);else state.favorites.add(uuid);saveFavorites();render();updateFavPlayer();}
   $("stationGrid").addEventListener("click",e=>{const fav=e.target.closest("[data-fav]");if(fav){e.stopPropagation();toggleFav(fav.dataset.fav);return;}const play=e.target.closest("[data-play]");if(play)playStation(play.dataset.play);});
-  async function togglePlayback(){if(!state.current)return;if(audio.paused){try{await audio.play();}catch(e){toast("Не удалось возобновить поток");}}else audio.pause();}\n  $("playBtn").addEventListener("click",togglePlayback);\n  $("dockPlayBtn").addEventListener("click",togglePlayback);
+  async function togglePlayback(){if(!state.current)return;if(audio.paused){try{await audio.play();}catch(e){toast("Не удалось возобновить поток");}}else audio.pause();}
+  $("playBtn").addEventListener("click",togglePlayback);
+  $("dockPlayBtn").addEventListener("click",togglePlayback);
   audio.addEventListener("play",()=>{$("playBtn").textContent="Ⅱ";$("dockPlayBtn").textContent="Ⅱ";$("playStatus").textContent="ВОСПРОИЗВОДИТСЯ";$("playerCard").classList.add("is-playing");});
   audio.addEventListener("pause",()=>{$("playBtn").textContent="▶";$("dockPlayBtn").textContent="▶";$("playStatus").textContent="ПАУЗА";$("playerCard").classList.remove("is-playing");});
   audio.addEventListener("error",()=>{if(state.current){$("playStatus").textContent="ОШИБКА ПОТОКА";$("playerCard").classList.remove("is-playing");toast("Поток недоступен или заблокирован источником");}});
@@ -93,7 +95,11 @@
   $("genreStrip").addEventListener("click",e=>{const b=e.target.closest("[data-genre]");if(!b)return;state.genre=b.dataset.genre;$("genreSelect").value=state.genre;loadStations();});
   $("searchInput").addEventListener("input",()=>{clearTimeout(state.searchTimer);state.searchTimer=setTimeout(()=>loadStations(),350);});
   $("loadMore").addEventListener("click",()=>{state.page++;render();});
-  $("themeBtn").addEventListener("click",()=>document.body.classList.toggle("light"));\n  $("navRadio").addEventListener("click",()=>{state.favoritesOnly=false;render();$("catalogSection").scrollIntoView({behavior:"smooth"});});\n  $("navGenres").addEventListener("click",()=>$("genreStrip").scrollIntoView({behavior:"smooth",block:"center"}));\n  $("navFavorites").addEventListener("click",()=>{state.favoritesOnly=true;render();$("catalogSection").scrollIntoView({behavior:"smooth"});});\n  $("navSearch").addEventListener("click",()=>{$("searchArea").scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>$("searchInput").focus(),250);});
+  $("themeBtn").addEventListener("click",()=>document.body.classList.toggle("light"));
+  $("navRadio").addEventListener("click",()=>{state.favoritesOnly=false;render();$("catalogSection").scrollIntoView({behavior:"smooth"});});
+  $("navGenres").addEventListener("click",()=>$("genreStrip").scrollIntoView({behavior:"smooth",block:"center"}));
+  $("navFavorites").addEventListener("click",()=>{state.favoritesOnly=true;render();$("catalogSection").scrollIntoView({behavior:"smooth"});});
+  $("navSearch").addEventListener("click",()=>{$("searchArea").scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>$("searchInput").focus(),250);});
   document.addEventListener("keydown",e=>{if(e.key==="/"&&!["INPUT","TEXTAREA"].includes(document.activeElement.tagName)){e.preventDefault();$("searchInput").focus();}});
   const tg=window.Telegram?.WebApp;if(tg){tg.ready();tg.expand();try{tg.setHeaderColor("#101116");tg.setBackgroundColor("#101116");}catch(e){}}
   loadFilters().then(()=>loadStations());
