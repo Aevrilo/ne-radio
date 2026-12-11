@@ -14,13 +14,14 @@
   function quality(s){return s.bitrate ? s.bitrate+" kbps" : "битрейт н/д";}
   function stationCard(s){
     const fav=state.favorites.has(s.stationuuid), logo=s.favicon?'<img loading="lazy" src="'+safe(s.favicon)+'" alt="" onerror="this.remove()">':"н";
-    const tags=stationTags(s).slice(0,2).join(" · ") || s.codec || "Радио";
-    return '<article class="station-card" data-play="'+safe(s.stationuuid)+'" role="button" tabindex="0" aria-label="Слушать '+safe(s.name)+'"><div class="station-logo">'+logo+'</div><div class="station-details"><h3>'+safe(s.name)+'</h3><p>'+safe([s.country,s.state].filter(Boolean).join(" · ")||"Страна не указана")+'</p><div class="station-bottom">'+safe(tags)+' <span class="station-bitrate"> · '+safe(quality(s))+'</span></div></div><button class="station-fav '+(fav?"saved":"")+'" data-fav="'+safe(s.stationuuid)+'" aria-label="Избранное">'+(fav?"♥":"♡")+'</button></article>';
+    const tags=stationTags(s).slice(0,2).join(" · ") || s.codec || "Интернет-радио";
+    const selected=state.current?.stationuuid===s.stationuuid;
+    return '<article class="station-card '+(selected?"selected":"")+'" data-play="'+safe(s.stationuuid)+'" role="button" tabindex="0" aria-pressed="'+(selected?"true":"false")+'" aria-label="Выбрать станцию '+safe(s.name)+'"><div class="station-logo">'+logo+'</div><div class="station-details"><h3>'+safe(s.name)+'</h3><p>'+safe([s.country,s.state].filter(Boolean).join(" · ")||"Страна не указана")+'</p><div class="station-bottom">'+safe(tags)+' <span class="station-bitrate"> · '+safe(quality(s))+'</span></div></div><button class="station-fav '+(fav?"saved":"")+'" data-fav="'+safe(s.stationuuid)+'" aria-label="Избранное">'+(fav?"♥":"♡")+'</button></article>';
   }
   function render(){
-    let list=state.stations.filter(isMusicStation);
-    if(state.russiaOnly) list=list.filter(s=>(s.countrycode||"").toUpperCase()==="RU");
-    if(state.genre){const tags=(s)=>(s.tags||"").toLowerCase();const aliases=state.genre==="dnb"?["dnb","drum and bass","drum & bass"]:state.genre==="drum and bass"?["drum and bass","drum & bass","dnb"]:[state.genre];list=list.filter(s=>aliases.some(g=>tags(s).includes(g)));}
+    let list=state.genre==="kino-tsoi"?state.specialStations.slice():state.stations.filter(isMusicStation);
+    if(state.genre!=="kino-tsoi"&&state.russiaOnly) list=list.filter(s=>(s.countrycode||"").toUpperCase()==="RU");
+    if(state.genre&&state.genre!=="kino-tsoi"){const tags=(s)=>(s.tags||"").toLowerCase();const aliases=state.genre==="dnb"?["dnb","drum and bass","drum & bass"]:state.genre==="drum and bass"?["drum and bass","drum & bass","dnb"]:[state.genre];list=list.filter(s=>aliases.some(g=>tags(s).includes(g)));}
     if(state.favoritesOnly) list=list.filter(s=>state.favorites.has(s.stationuuid));
     const q=$("searchInput").value.trim().toLowerCase();
     if(q) list=list.filter(s=>[s.name,s.country,s.state,s.tags,s.language].join(" ").toLowerCase().includes(q));
@@ -40,7 +41,7 @@
     const params=new URLSearchParams({limit:"300",order:"clickcount",reverse:"true",hidebroken:"true"});
     const q=$("searchInput").value.trim();if(q)params.set("name",q);
     const country=$("countrySelect").value;if(country)params.set("countrycode",country);
-    const genre=$("genreSelect").value||state.genre;if(genre)params.set("tag",genre==="dnb"?"drum and bass":genre);
+    const genre=$("genreSelect").value||(state.genre==="kino-tsoi"?"":state.genre);if(genre)params.set("tag",genre==="dnb"?"drum and bass":genre);
     try{
       const data=await api("/stations/search?"+params.toString());
       const unique=new Map();data.forEach(s=>{if(s.stationuuid)unique.set(s.stationuuid,s);});
@@ -78,19 +79,21 @@
       const unique=new Map();
       batches.flat().forEach(s=>{if(s.stationuuid)unique.set(s.stationuuid,s);});
       const matches=[...unique.values()].filter(s=>{
-        const text=[s.name,s.tags,s.language].join(" ").toLowerCase();
-        return /кино|виктор\s*цой|цой|русский рок|russian rock|soviet rock/.test(text);
-      }).sort((a,b)=>(b.clickcount||0)-(a.clickcount||0)).slice(0,18);
+        const stream=s.url_resolved||s.url;
+        let online=false;try{const u=new URL(stream);online=(u.protocol==="http:"||u.protocol==="https:")&&!!u.hostname;}catch(e){}
+        const text=[s.name,s.tags,s.homepage].join(" ").toLowerCase();
+        return online&&/кино|виктор\s*цой|цой|kino|tsoi|viktor\s*ts[oо]i/.test(text);
+      }).sort((a,b)=>(b.clickcount||0)-(a.clickcount||0)).slice(0,60);
       state.specialStations=matches;
-      $("kinoGrid").innerHTML=matches.length?matches.map(stationCard).join(""):'<div class="empty-state">Пока не удалось найти отдельные станции по этой теме. Попробуй поискать «Кино» или «Цой» в общем каталоге.</div>';
+      if(state.genre==="kino-tsoi")render();
     }catch(e){
-      $("kinoGrid").innerHTML='<div class="empty-state">Подборка временно недоступна.</div>';
+      if(state.genre==="kino-tsoi")render();
     }
   }
   async function playStation(uuid){
     const s=state.stations.find(x=>x.stationuuid===uuid)||state.filtered.find(x=>x.stationuuid===uuid)||state.specialStations.find(x=>x.stationuuid===uuid);
     if(!s)return;
-    state.current=s;$("playerName").textContent=s.name;$("trackName").textContent="Название трека не передаётся станцией";$("playerCountry").textContent=s.country||"—";$("playerQuality").textContent=quality(s);$("playerCodec").textContent=s.codec||"кодек н/д";
+    state.current=s;render();$("playerName").textContent=s.name;$("trackName").textContent="Название трека не передаётся станцией";$("playerCountry").textContent=s.country||"—";$("playerQuality").textContent=quality(s);$("playerCodec").textContent=s.codec||"кодек н/д";
     $("playerArt").innerHTML=s.favicon?'<img src="'+safe(s.favicon)+'" alt="" style="width:100%;height:100%;object-fit:contain;background:#fff;border-radius:inherit" onerror="this.remove()">':"н<span>R</span>";
     $("playBtn").disabled=false;$("playerFav").disabled=false;$("dockPlayBtn").disabled=false;$("dockTitle").textContent=s.name;$("dockSubtitle").textContent=[s.country,quality(s)].filter(Boolean).join(" · ");updateFavPlayer();
     const url=s.url_resolved||s.url;
@@ -103,8 +106,11 @@
   function updateFavPlayer(){if(!state.current)return;const yes=state.favorites.has(state.current.stationuuid);$("playerFav").textContent=yes?"♥":"♡";$("playerFav").classList.toggle("saved",yes);}
   function toggleFav(uuid){if(state.favorites.has(uuid))state.favorites.delete(uuid);else state.favorites.add(uuid);saveFavorites();render();updateFavPlayer();}
   function handleStationGridClick(e){const fav=e.target.closest("[data-fav]");if(fav){e.stopPropagation();toggleFav(fav.dataset.fav);return;}const play=e.target.closest("[data-play]");if(play)playStation(play.dataset.play);}
+  function handleStationGridKey(e){if((e.key==="Enter"||e.key===" ")&&e.target.matches("[data-play]")){e.preventDefault();playStation(e.target.dataset.play);}}
   $("stationGrid").addEventListener("click",handleStationGridClick);
   $("kinoGrid").addEventListener("click",handleStationGridClick);
+  $("stationGrid").addEventListener("keydown",handleStationGridKey);
+  $("kinoGrid").addEventListener("keydown",handleStationGridKey);
   async function togglePlayback(){if(!state.current)return;if(audio.paused){try{await audio.play();}catch(e){toast("Не удалось возобновить поток");}}else audio.pause();}
   $("playBtn").addEventListener("click",togglePlayback);
   $("dockPlayBtn").addEventListener("click",togglePlayback);
@@ -116,7 +122,7 @@
   $("favoritesBtn").addEventListener("click",()=>{state.favoritesOnly=!state.favoritesOnly;render();});
   $("countrySelect").addEventListener("change",()=>{state.russiaOnly=$("countrySelect").value==="RU";loadStations();});
   $("genreSelect").addEventListener("change",()=>{state.genre=$("genreSelect").value;loadStations();});
-  $("genreStrip").addEventListener("click",e=>{const b=e.target.closest("[data-genre]");if(!b)return;state.genre=b.dataset.genre;$("genreSelect").value=state.genre;loadStations();});
+  $("genreStrip").addEventListener("click",e=>{const b=e.target.closest("[data-genre]");if(!b)return;state.genre=b.dataset.genre;$("genreSelect").value=state.genre==="kino-tsoi"?"":state.genre;state.favoritesOnly=false;state.page=0;if(state.genre==="kino-tsoi"){render();if(!state.specialStations.length)loadKinoStations();}else loadStations();});
   $("searchInput").addEventListener("input",()=>{clearTimeout(state.searchTimer);state.searchTimer=setTimeout(()=>loadStations(),350);});
   $("loadMore").addEventListener("click",()=>{state.page++;render();});
   $("themeBtn").addEventListener("click",()=>document.body.classList.toggle("light"));
