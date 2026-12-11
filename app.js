@@ -28,7 +28,7 @@ async function loadCountries(){
 }
 function filteredStations(){
  let list=state.stations.filter(s=>!unwanted.test([s.name,s.tags,s.language].join(" ")));
- if(state.genre){const needle=state.genre.toLowerCase();const aliases=needle==="drum and bass"?["drum and bass","drum & bass","dnb"]:needle==="liquid funk"?["liquid funk","liquid dnb"]: [needle];list=list.filter(s=>aliases.some(tag=>String(s.tags||"").toLowerCase().includes(tag)))}
+ if(state.genre){const needle=state.genre.toLowerCase();const aliases=(needle==="drum and bass"||needle==="drum & bass")?["drum and bass","drum & bass","dnb"]:needle==="liquid funk"?["liquid funk","liquid dnb"]: [needle];list=list.filter(s=>aliases.some(tag=>String(s.tags||"").toLowerCase().includes(tag)))}
  const q=$("searchInput").value.trim().toLowerCase();
  if(q)list=list.filter(s=>[s.name,s.country,s.state,s.tags,s.language].join(" ").toLowerCase().includes(q));
  if(state.favoritesOnly)list=list.filter(s=>state.favorites.has(s.stationuuid));
