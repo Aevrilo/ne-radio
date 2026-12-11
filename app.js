@@ -61,3 +61,4 @@ audio.addEventListener("error",()=>{if(state.current){$("playStatus").textConten
 try{if(localStorage.getItem("neradio-theme")==="light")document.body.classList.add("light")}catch(e){}
 const tg=window.Telegram?.WebApp;if(tg){tg.ready();tg.expand()}
 load();
+})();
