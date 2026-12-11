@@ -55,7 +55,7 @@
       const countries=await api("/countries?order=stationcount&reverse=true");
       const ru=countries.filter(c=>c.iso_3166_1==="RU");
       const rest=countries.filter(c=>c.iso_3166_1!=="RU");
-      $("countrySelect").innerHTML='<option value="">Весь мир</option>'+[...ru,...rest].map(c=>'<option value="'+safe(c.iso_3166_1)+'">'+safe(c.name)+' ('+c.stationcount+')</option>').join("");
+      $("countrySelect").innerHTML='<option value="">Весь мир</option>'+[...ru,...rest].map(c=>'<option value="'+safe(c.iso_3166_1)+'">'+safe(c.iso_3166_1==='RU'?'Россия':c.name)+' ('+c.stationcount+')</option>').join("");
       $("countrySelect").value="RU";
     }catch(e){toast("Список стран временно недоступен");}
     try{
@@ -70,7 +70,7 @@
     if(!s)return;
     state.current=s;$("playerName").textContent=s.name;$("trackName").textContent="Название трека не передаётся станцией";$("playerCountry").textContent=s.country||"—";$("playerQuality").textContent=quality(s);$("playerCodec").textContent=s.codec||"кодек н/д";
     $("playerArt").innerHTML=s.favicon?'<img src="'+safe(s.favicon)+'" alt="" style="width:100%;height:100%;object-fit:contain;background:#fff;border-radius:inherit" onerror="this.remove()">':"н<span>R</span>";
-    $("playBtn").disabled=false;$("playerFav").disabled=false;updateFavPlayer();
+    $("playBtn").disabled=false;$("playerFav").disabled=false;$("dockPlayBtn").disabled=false;$("dockTitle").textContent=s.name;$("dockSubtitle").textContent=[s.country,quality(s)].filter(Boolean).join(" · ");updateFavPlayer();
     const url=s.url_resolved||s.url;
     if(!url){toast("У станции нет доступного адреса потока");return;}
     audio.pause();audio.src=url;audio.load();
@@ -81,9 +81,9 @@
   function updateFavPlayer(){if(!state.current)return;const yes=state.favorites.has(state.current.stationuuid);$("playerFav").textContent=yes?"♥":"♡";$("playerFav").classList.toggle("saved",yes);}
   function toggleFav(uuid){if(state.favorites.has(uuid))state.favorites.delete(uuid);else state.favorites.add(uuid);saveFavorites();render();updateFavPlayer();}
   $("stationGrid").addEventListener("click",e=>{const fav=e.target.closest("[data-fav]");if(fav){e.stopPropagation();toggleFav(fav.dataset.fav);return;}const play=e.target.closest("[data-play]");if(play)playStation(play.dataset.play);});
-  $("playBtn").addEventListener("click",async()=>{if(!state.current)return;if(audio.paused){try{await audio.play();}catch(e){toast("Не удалось возобновить поток");}}else audio.pause();});
-  audio.addEventListener("play",()=>{$("playBtn").textContent="Ⅱ";$("playStatus").textContent="ВОСПРОИЗВОДИТСЯ";$("playerCard").classList.add("is-playing");});
-  audio.addEventListener("pause",()=>{$("playBtn").textContent="▶";$("playStatus").textContent="ПАУЗА";$("playerCard").classList.remove("is-playing");});
+  async function togglePlayback(){if(!state.current)return;if(audio.paused){try{await audio.play();}catch(e){toast("Не удалось возобновить поток");}}else audio.pause();}\n  $("playBtn").addEventListener("click",togglePlayback);\n  $("dockPlayBtn").addEventListener("click",togglePlayback);
+  audio.addEventListener("play",()=>{$("playBtn").textContent="Ⅱ";$("dockPlayBtn").textContent="Ⅱ";$("playStatus").textContent="ВОСПРОИЗВОДИТСЯ";$("playerCard").classList.add("is-playing");});
+  audio.addEventListener("pause",()=>{$("playBtn").textContent="▶";$("dockPlayBtn").textContent="▶";$("playStatus").textContent="ПАУЗА";$("playerCard").classList.remove("is-playing");});
   audio.addEventListener("error",()=>{if(state.current){$("playStatus").textContent="ОШИБКА ПОТОКА";$("playerCard").classList.remove("is-playing");toast("Поток недоступен или заблокирован источником");}});
   $("playerFav").addEventListener("click",()=>{if(state.current)toggleFav(state.current.stationuuid);});
   $("russiaBtn").addEventListener("click",()=>{state.russiaOnly=!state.russiaOnly;if(state.russiaOnly)$("countrySelect").value="RU";else $("countrySelect").value="";loadStations();});
@@ -93,7 +93,7 @@
   $("genreStrip").addEventListener("click",e=>{const b=e.target.closest("[data-genre]");if(!b)return;state.genre=b.dataset.genre;$("genreSelect").value=state.genre;loadStations();});
   $("searchInput").addEventListener("input",()=>{clearTimeout(state.searchTimer);state.searchTimer=setTimeout(()=>loadStations(),350);});
   $("loadMore").addEventListener("click",()=>{state.page++;render();});
-  $("themeBtn").addEventListener("click",()=>document.body.classList.toggle("light"));
+  $("themeBtn").addEventListener("click",()=>document.body.classList.toggle("light"));\n  $("navRadio").addEventListener("click",()=>{state.favoritesOnly=false;render();$("catalogSection").scrollIntoView({behavior:"smooth"});});\n  $("navGenres").addEventListener("click",()=>$("genreStrip").scrollIntoView({behavior:"smooth",block:"center"}));\n  $("navFavorites").addEventListener("click",()=>{state.favoritesOnly=true;render();$("catalogSection").scrollIntoView({behavior:"smooth"});});\n  $("navSearch").addEventListener("click",()=>{$("searchArea").scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>$("searchInput").focus(),250);});
   document.addEventListener("keydown",e=>{if(e.key==="/"&&!["INPUT","TEXTAREA"].includes(document.activeElement.tagName)){e.preventDefault();$("searchInput").focus();}});
   const tg=window.Telegram?.WebApp;if(tg){tg.ready();tg.expand();try{tg.setHeaderColor("#101116");tg.setBackgroundColor("#101116");}catch(e){}}
   loadFilters().then(()=>loadStations());
