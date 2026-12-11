@@ -14,8 +14,9 @@
   function quality(s){return s.bitrate ? s.bitrate+" kbps" : "битрейт н/д";}
   function stationCard(s){
     const fav=state.favorites.has(s.stationuuid), logo=s.favicon?'<img loading="lazy" src="'+safe(s.favicon)+'" alt="" onerror="this.remove()">':"н";
-    const tags=stationTags(s).slice(0,3).join(" · ") || s.codec || "Радио";
-    return '<article class="station-card"><button class="station-fav '+(fav?"saved":"")+'" data-fav="'+safe(s.stationuuid)+'" aria-label="Избранное">'+(fav?"♥":"♡")+'</button><div class="station-main" data-play="'+safe(s.stationuuid)+'"><div class="station-logo">'+logo+'</div><div class="station-details"><h3>'+safe(s.name)+'</h3><p>'+safe([s.country,s.state].filter(Boolean).join(" · ")||"Страна не указана")+'</p></div></div><div class="station-bottom"><span class="station-tags">'+safe(tags)+'</span><span class="station-bitrate">'+safe(quality(s))+'</span></div></article>';
+    const tags=stationTags(s).slice(0,2).join(" · ") || s.codec || "Радио";
+    const active=state.current&&state.current.stationuuid===s.stationuuid&&!audio.paused;
+    return '<article class="station-card"><div class="station-logo">'+logo+'</div><div class="station-details" data-play="'+safe(s.stationuuid)+'"><h3>'+safe(s.name)+'</h3><p>'+safe([s.country,s.state].filter(Boolean).join(" · ")||"Страна не указана")+'</p><div class="station-bottom">'+safe(tags)+' <span class="station-bitrate"> · '+safe(quality(s))+'</span></div></div><div class="station-buttons"><button class="station-play" data-play="'+safe(s.stationuuid)+'" aria-label="Воспроизвести">'+(active?"Ⅱ":"▶")+'</button><button class="station-fav '+(fav?"saved":"")+'" data-fav="'+safe(s.stationuuid)+'" aria-label="Избранное">'+(fav?"♥":"♡")+'</button></div></article>';
   }
   function render(){
     let list=state.stations.filter(isMusicStation);
