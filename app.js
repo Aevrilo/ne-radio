@@ -1,0 +1,100 @@
+(() => {
+  "use strict";
+  const API = "https://all.api.radio-browser.info/json";
+  const $ = (id) => document.getElementById(id);
+  const audio = $("audio");
+  const state = { stations: [], filtered: [], favorites: new Set(JSON.parse(localStorage.getItem("neradio-favorites") || "[]")), current: null, page: 0, pageSize: 60, favoritesOnly: false, russiaOnly: true, genre: "", searchTimer: null, loading: false };
+  const excluded = /news|talk|speech|politic|religio|church|worship|gospel|kids|children|sport|shopping|teleshop|weather|traffic|инфо|новост|полит|религ|детск|спорт|погод|телемагаз/i;
+  const genres = ["electronic","dance","house","techno","trance","drum and bass","jungle","disco","edm","rock","alternative","metal","pop","indie","hip hop","rap","r&b","soul","funk","jazz","blues","classical","ambient","chillout","lounge","reggae","latin","folk"];
+  const safe = (v) => String(v || "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove("show"),2600);}
+  function saveFavorites(){localStorage.setItem("neradio-favorites",JSON.stringify([...state.favorites]));}
+  function stationTags(s){return (s.tags||"").split(",").map(x=>x.trim()).filter(Boolean);}
+  function isMusicStation(s){const text=[s.name,s.tags,s.language,s.homepage].join(" ");return !excluded.test(text);}
+  function quality(s){return s.bitrate ? s.bitrate+" kbps" : "битрейт н/д";}
+  function stationCard(s){
+    const fav=state.favorites.has(s.stationuuid), logo=s.favicon?'<img loading="lazy" src="'+safe(s.favicon)+'" alt="" onerror="this.remove()">':"н";
+    const tags=stationTags(s).slice(0,3).join(" · ") || s.codec || "Радио";
+    return '<article class="station-card"><button class="station-fav '+(fav?"saved":"")+'" data-fav="'+safe(s.stationuuid)+'" aria-label="Избранное">'+(fav?"♥":"♡")+'</button><div class="station-main" data-play="'+safe(s.stationuuid)+'"><div class="station-logo">'+logo+'</div><div class="station-details"><h3>'+safe(s.name)+'</h3><p>'+safe([s.country,s.state].filter(Boolean).join(" · ")||"Страна не указана")+'</p></div></div><div class="station-bottom"><span class="station-tags">'+safe(tags)+'</span><span class="station-bitrate">'+safe(quality(s))+'</span></div></article>';
+  }
+  function render(){
+    let list=state.stations.filter(isMusicStation);
+    if(state.russiaOnly) list=list.filter(s=>(s.countrycode||"").toUpperCase()==="RU");
+    if(state.genre) list=list.filter(s=>((s.tags||"").toLowerCase()).includes(state.genre.toLowerCase()));
+    if(state.favoritesOnly) list=list.filter(s=>state.favorites.has(s.stationuuid));
+    const q=$("searchInput").value.trim().toLowerCase();
+    if(q) list=list.filter(s=>[s.name,s.country,s.state,s.tags,s.language].join(" ").toLowerCase().includes(q));
+    state.filtered=list;
+    const visible=list.slice(0,(state.page+1)*state.pageSize);
+    $("stationGrid").innerHTML=visible.length?visible.map(stationCard).join(""):'<div class="empty-state">Ничего не найдено. Попробуй изменить фильтры.</div>';
+    $("resultCount").textContent=list.length+" станций";
+    $("loadMore").hidden=visible.length>=list.length||list.length===0;
+    $("favoritesBtn").classList.toggle("active",state.favoritesOnly);
+    $("russiaBtn").classList.toggle("active",state.russiaOnly);
+    $("genreStrip").querySelectorAll("[data-genre]").forEach(b=>b.classList.toggle("selected",b.dataset.genre===state.genre));
+  }
+  async function api(path){const r=await fetch(API+path,{headers:{"User-Agent":"neRadio/1.0 (Telegram Mini App)"}});if(!r.ok)throw new Error("Radio catalog error "+r.status);return r.json();}
+  async function loadStations(reset=true){
+    if(state.loading)return;state.loading=true;
+    if(reset){state.page=0;$("stationGrid").innerHTML='<div class="loading-state"><div class="loader"></div><p>Ищем станции…</p></div>';}
+    const params=new URLSearchParams({limit:"300",order:"clickcount",reverse:"true",hidebroken:"true"});
+    const q=$("searchInput").value.trim();if(q)params.set("name",q);
+    const country=$("countrySelect").value;if(country)params.set("countrycode",country);
+    const genre=$("genreSelect").value||state.genre;if(genre)params.set("tag",genre);
+    try{
+      const data=await api("/stations/search?"+params.toString());
+      const unique=new Map();data.forEach(s=>{if(s.stationuuid)unique.set(s.stationuuid,s);});
+      state.stations=[...unique.values()].filter(isMusicStation);
+      if(!state.stations.length&&state.russiaOnly){state.stations=[];}
+      render();
+    }catch(e){$("stationGrid").innerHTML='<div class="empty-state">Не удалось загрузить каталог. Проверь подключение и попробуй ещё раз.<br><br><button class="filter-chip" id="retryBtn">Повторить</button></div>';const b=$("retryBtn");if(b)b.onclick=()=>loadStations();}
+    finally{state.loading=false;}
+  }
+  async function loadFilters(){
+    try{
+      const countries=await api("/countries?order=stationcount&reverse=true");
+      const ru=countries.filter(c=>c.iso_3166_1==="RU");
+      const rest=countries.filter(c=>c.iso_3166_1!=="RU");
+      $("countrySelect").innerHTML='<option value="">Весь мир</option>'+[...ru,...rest].map(c=>'<option value="'+safe(c.iso_3166_1)+'">'+safe(c.name)+' ('+c.stationcount+')</option>').join("");
+      $("countrySelect").value="RU";
+    }catch(e){toast("Список стран временно недоступен");}
+    try{
+      const tags=await api("/tags?order=stationcount&reverse=true&limit=250");
+      const available=new Set(tags.map(t=>t.name.toLowerCase()));
+      const curated=genres.filter(g=>available.has(g));
+      $("genreSelect").innerHTML='<option value="">Все жанры</option>'+curated.map(g=>'<option value="'+safe(g)+'">'+safe(g.replace(/\b\w/g,c=>c.toUpperCase()))+'</option>').join("");
+    }catch(e){}
+  }
+  async function playStation(uuid){
+    const s=state.stations.find(x=>x.stationuuid===uuid)||state.filtered.find(x=>x.stationuuid===uuid);
+    if(!s)return;
+    state.current=s;$("playerName").textContent=s.name;$("trackName").textContent="Название трека не передаётся станцией";$("playerCountry").textContent=s.country||"—";$("playerQuality").textContent=quality(s);$("playerCodec").textContent=s.codec||"кодек н/д";
+    $("playerArt").innerHTML=s.favicon?'<img src="'+safe(s.favicon)+'" alt="" style="width:100%;height:100%;object-fit:contain;background:#fff;border-radius:inherit" onerror="this.remove()">':"н<span>R</span>";
+    $("playBtn").disabled=false;$("playerFav").disabled=false;updateFavPlayer();
+    const url=s.url_resolved||s.url;
+    if(!url){toast("У станции нет доступного адреса потока");return;}
+    audio.pause();audio.src=url;audio.load();
+    $("playStatus").textContent="ПОДКЛЮЧЕНИЕ…";
+    try{await audio.play();$("playBtn").textContent="Ⅱ";$("playStatus").textContent="ВОСПРОИЗВОДИТСЯ";$("playerCard").classList.add("is-playing");api("/url/"+encodeURIComponent(uuid)).catch(()=>{});}
+    catch(e){$("playBtn").textContent="▶";$("playStatus").textContent="НЕ УДАЛОСЬ ЗАПУСТИТЬ";$("playerCard").classList.remove("is-playing");toast("Поток не запустился. Попробуй другую станцию.");}
+  }
+  function updateFavPlayer(){if(!state.current)return;const yes=state.favorites.has(state.current.stationuuid);$("playerFav").textContent=yes?"♥":"♡";$("playerFav").classList.toggle("saved",yes);}
+  function toggleFav(uuid){if(state.favorites.has(uuid))state.favorites.delete(uuid);else state.favorites.add(uuid);saveFavorites();render();updateFavPlayer();}
+  $("stationGrid").addEventListener("click",e=>{const fav=e.target.closest("[data-fav]");if(fav){e.stopPropagation();toggleFav(fav.dataset.fav);return;}const play=e.target.closest("[data-play]");if(play)playStation(play.dataset.play);});
+  $("playBtn").addEventListener("click",async()=>{if(!state.current)return;if(audio.paused){try{await audio.play();}catch(e){toast("Не удалось возобновить поток");}}else audio.pause();});
+  audio.addEventListener("play",()=>{$("playBtn").textContent="Ⅱ";$("playStatus").textContent="ВОСПРОИЗВОДИТСЯ";$("playerCard").classList.add("is-playing");});
+  audio.addEventListener("pause",()=>{$("playBtn").textContent="▶";$("playStatus").textContent="ПАУЗА";$("playerCard").classList.remove("is-playing");});
+  audio.addEventListener("error",()=>{if(state.current){$("playStatus").textContent="ОШИБКА ПОТОКА";$("playerCard").classList.remove("is-playing");toast("Поток недоступен или заблокирован источником");}});
+  $("playerFav").addEventListener("click",()=>{if(state.current)toggleFav(state.current.stationuuid);});
+  $("russiaBtn").addEventListener("click",()=>{state.russiaOnly=!state.russiaOnly;if(state.russiaOnly)$("countrySelect").value="RU";else $("countrySelect").value="";loadStations();});
+  $("favoritesBtn").addEventListener("click",()=>{state.favoritesOnly=!state.favoritesOnly;render();});
+  $("countrySelect").addEventListener("change",()=>{state.russiaOnly=$("countrySelect").value==="RU";loadStations();});
+  $("genreSelect").addEventListener("change",()=>{state.genre=$("genreSelect").value;loadStations();});
+  $("genreStrip").addEventListener("click",e=>{const b=e.target.closest("[data-genre]");if(!b)return;state.genre=b.dataset.genre;$("genreSelect").value=state.genre;loadStations();});
+  $("searchInput").addEventListener("input",()=>{clearTimeout(state.searchTimer);state.searchTimer=setTimeout(()=>loadStations(),350);});
+  $("loadMore").addEventListener("click",()=>{state.page++;render();});
+  $("themeBtn").addEventListener("click",()=>document.body.classList.toggle("light"));
+  document.addEventListener("keydown",e=>{if(e.key==="/"&&!["INPUT","TEXTAREA"].includes(document.activeElement.tagName)){e.preventDefault();$("searchInput").focus();}});
+  const tg=window.Telegram?.WebApp;if(tg){tg.ready();tg.expand();try{tg.setHeaderColor("#101116");tg.setBackgroundColor("#101116");}catch(e){}}
+  loadFilters().then(()=>loadStations());
+})();
