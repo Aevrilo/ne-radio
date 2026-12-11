@@ -2,79 +2,46 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b0e13"><meta name="description" content="неРадио — интернет-радио со всего мира">
-<title>неРадио — интернет-радио</title>
-<link rel="preconnect" href="https://de1.api.radio-browser.info"><link rel="stylesheet" href="./styles.css">
+<meta name="theme-color" content="#080b12"><title>неРадио</title>
+<link rel="stylesheet" href="./styles.css">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
-<div class="shell">
-<header class="topbar">
- <a class="brand" href="#" aria-label="неРадио"><svg class="cat-logo" viewBox="0 0 96 96" role="img" aria-label="Неоновый кибер-кот"><defs><linearGradient id="catGlow"><stop stop-color="#a4f0d7"/><stop offset="1" stop-color="#b99cff"/></linearGradient><filter id="neon"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><path d="M17 37 13 12 35 25Q48 18 61 25L83 12 79 39Q88 51 82 68 74 88 48 88 22 88 14 68 8 51 17 37Z" fill="#121d28" stroke="url(#catGlow)" stroke-width="3" filter="url(#neon)"/><path d="m22 34-4-14 15 10m41 4 4-14-15 10" fill="none" stroke="#a4f0d7" stroke-width="3"/><path d="M27 51 42 46 38 57 25 59Zm42 0-15-5 4 11 13 2Z" fill="#a4f0d7"/><path d="m43 66 5 4 5-4-5 9Z" fill="#c1a8ff"/><path d="M48 75q-9 8-17 1m17-1q9 8 17 1M13 57 3 54m11 10L3 67m80-10 10-3m-10 13 10 3" fill="none" stroke="#a4f0d7" stroke-width="2" stroke-linecap="round"/></svg><span>неРадио</span></a>
- <div class="top-caption"><span class="pulse"></span> МИРОВОЙ ЭФИР</div>
- <button class="round-btn" id="themeBtn" aria-label="Переключить тему" title="Тема">◐</button>
+<main class="app">
+<header class="identity" aria-label="неРадио">
+<svg class="cat" viewBox="0 0 320 320" role="img" aria-label="Киберпанковский кот">
+<defs>
+ <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b6fff0"/><stop offset=".48" stop-color="#55d9e8"/><stop offset="1" stop-color="#bd83ff"/></linearGradient>
+ <linearGradient id="inner" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff70d4"/><stop offset="1" stop-color="#6fffe0"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<path d="M75 112 57 25 133 72Q160 59 187 72L263 25 245 112Q270 145 256 205 237 274 160 279 83 274 64 205 50 145 75 112Z" fill="#101a2b" stroke="url(#metal)" stroke-width="8" stroke-linejoin="round" filter="url(#glow)"/>
+<path d="m88 94-13-48 43 34m114 14 13-48-43 34" fill="none" stroke="url(#inner)" stroke-width="10" stroke-linecap="round"/>
+<path d="M86 132 132 119 120 157 82 164Z M234 132 188 119 200 157 238 164Z" fill="#72ffe3" filter="url(#glow)"/>
+<path d="m145 177 15 11 15-11-15 25Z" fill="#ff75d8"/>
+<path d="M160 202q-20 18-42 2m42-2q20 18 42 2" fill="none" stroke="#d7faff" stroke-width="5" stroke-linecap="round"/>
+<path d="M73 174 28 164m49 30-45 9m215-29 45-10m-49 30 45 9" fill="none" stroke="#71f6e2" stroke-width="4" stroke-linecap="round"/>
+<path d="M119 67 160 47 201 67" fill="none" stroke="#bd83ff" stroke-width="5" stroke-linecap="round"/>
+<circle cx="160" cy="36" r="8" fill="#ff75d8" filter="url(#glow)"/>
+<path d="M109 239q51 31 102 0" fill="none" stroke="#55d9e8" stroke-width="3" opacity=".8"/>
+</svg>
+<h1>неРадио</h1>
 </header>
-<main>
- <section class="welcome" aria-label="Приветствие неРадио">
-  <div class="welcome-orbit orbit-one"></div><div class="welcome-orbit orbit-two"></div>
-  <div class="welcome-copy">
-   <span class="welcome-kicker"><i></i> ТВОЯ ЧАСТОТА · ТВОЙ МИР</span>
-   <h1>не<span>Радио</span></h1>
-   <p>Музыка звучит по-разному. Найди свою волну.</p>
-  </div>
-  <div class="welcome-cat" aria-hidden="true">
-   <svg viewBox="0 0 300 260" role="presentation">
-    <defs>
-     <linearGradient id="heroFur" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b6ffe9"/><stop offset=".52" stop-color="#76d9d0"/><stop offset="1" stop-color="#b89cff"/></linearGradient>
-     <linearGradient id="heroEar" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d7a7ff"/><stop offset="1" stop-color="#72e8d2"/></linearGradient>
-     <filter id="heroGlow"><feGaussianBlur stdDeviation="5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-    </defs>
-    <ellipse cx="150" cy="228" rx="91" ry="12" fill="#9d8aff" opacity=".17"/>
-    <path d="M75 91 61 19 119 54Q150 40 181 54L239 19 225 91Q247 117 236 165 222 221 150 224 78 221 64 165 53 117 75 91Z" fill="#111d2a" stroke="url(#heroFur)" stroke-width="5" filter="url(#heroGlow)"/>
-    <path d="m81 78-9-43 35 28m112 15 9-43-35 28" fill="none" stroke="url(#heroEar)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M78 109Q150 64 222 109" fill="none" stroke="#a8f5e2" stroke-width="5" opacity=".8"/>
-    <path d="M58 123Q43 73 83 63M242 123Q257 73 217 63" fill="none" stroke="#c3a2ff" stroke-width="12" stroke-linecap="round"/>
-    <rect x="43" y="111" width="23" height="48" rx="11" fill="#a5f2dc" stroke="#d7fff2" stroke-width="3"/>
-    <rect x="234" y="111" width="23" height="48" rx="11" fill="#bba0ff" stroke="#eadfff" stroke-width="3"/>
-    <path d="m91 132 42-10-12 25-34 2Zm118 0-42-10 12 25 34 2Z" fill="#a8f4df" filter="url(#heroGlow)"/>
-    <path d="m140 163 10 8 10-8-10 17Z" fill="#d3b5ff"/>
-    <path d="M150 180q-18 17-37 3m37-3q18 17 37 3" fill="none" stroke="#d8eaff" stroke-width="3" stroke-linecap="round"/>
-    <path d="M88 166 53 159m37 20-37 4m159-17 35-7m-37 20 37 4" stroke="#8bead7" stroke-width="3" stroke-linecap="round"/>
-    <path d="M124 44q26-16 52 0" fill="none" stroke="#d2b5ff" stroke-width="4" stroke-linecap="round"/>
-    <circle cx="150" cy="35" r="5" fill="#d2b5ff" filter="url(#heroGlow)"/>
-   </svg>
-  </div>
-  <div class="welcome-scan" aria-hidden="true"></div>
- </section>
-
- <section class="filters" aria-label="Фильтры станций">
-  <label class="searchbox"><span class="search-icon">⌕</span><input id="searchInput" type="search" placeholder="Название станции, город, жанр…" autocomplete="off"><button id="clearSearch" type="button" aria-label="Очистить поиск">×</button></label>
-  <label class="country-wrap"><span>СТРАНА</span><select id="countrySelect" aria-label="Выбрать страну"><option value="">Весь мир</option></select></label>
-  <button class="filter-btn" id="favoritesBtn" type="button"><span>♡</span> Избранное</button>
-  <button class="round-btn refresh" id="refreshBtn" type="button" aria-label="Обновить каталог" title="Обновить">↻</button>
- </section>
- <section class="player-panel" id="playerCard">
-  <div class="record-art" id="recordArt"><div class="record-ring"></div><strong>н.</strong><small>НЕРАДИО</small></div>
-  <div class="player-main">
-   <div class="live-line" id="liveLine" hidden><span class="pulse"></span><span id="playStatus"></span></div>
-   <h2 id="playerName"></h2>
-   <p id="playerSub"></p>
-   <div class="player-meta" id="playerMeta" hidden><span id="playerCountry"></span><span id="playerQuality"></span></div>
-   <div class="player-controls"><button class="play-btn" id="playBtn" type="button" disabled aria-label="Воспроизвести">▶</button><div class="control-hint">Нажми на станцию в каталоге, чтобы включить эфир</div><button class="player-heart" id="playerFav" type="button" disabled aria-label="Добавить в избранное">♡</button></div>
-  </div>
-  <audio id="audio" preload="none"></audio>
- </section>
- <section class="catalog">
- <div class="catalog-stats"><strong id="resultCount">Загружаем каталог…</strong><span id="countryCount">Подключаем страны</span></div>
- <div class="genre-select-wrap"><label for="genreSelect">ЖАНР И РАДИО</label><select id="genreSelect" aria-label="Выбрать жанр или радиосеть"><option value="">Все направления</option><option value="genre:jungle">Jungle</option><option value="genre:drum & bass">Drum &amp; Bass</option><option value="genre:breakbeat">Breakbeat</option><option value="genre:dubstep">Dubstep</option><option value="genre:uk garage">UK Garage</option><option value="genre:electronic">Electronic</option><option value="genre:house">House</option><option value="genre:deep house">Deep House</option><option value="genre:tech house">Tech House</option><option value="genre:techno">Techno</option><option value="genre:trance">Trance</option><option value="genre:psytrance">Psytrance</option><option value="genre:hardstyle">Hardstyle</option><option value="genre:ambient">Ambient</option><option value="genre:chillout">Chillout</option><option value="genre:lo-fi">Lo-Fi</option><option value="genre:downtempo">Downtempo</option><option value="genre:rock">Rock</option><option value="genre:alternative">Alternative</option><option value="genre:indie">Indie</option><option value="genre:metal">Metal</option><option value="genre:pop">Pop</option><option value="genre:dance">Dance</option><option value="genre:r&b">R&amp;B</option><option value="genre:hip-hop">Hip-Hop</option><option value="genre:jazz">Jazz</option><option value="genre:blues">Blues</option><option value="genre:reggae">Reggae</option><option value="genre:classical">Classical</option><option value="genre:latin">Latin</option><option value="record:all">Radio Record — все каналы</option><option value="dfm:all">DFM — все каналы</option></select></div>
-  <div class="station-grid" id="stationGrid"><div class="loading"><span class="spinner"></span><span>Подключаемся к мировому каталогу…</span></div></div>
-  <button class="more-btn" id="loadMore" type="button" hidden>Показать ещё станции</button>
-  <p class="catalog-note">Каталог предоставлен Radio Browser. Доступность потока зависит от вещательной станции.</p>
- </section>
+<section class="tools" aria-label="Каталог">
+<input id="search" type="search" placeholder="Поиск станции" autocomplete="off">
+<select id="country"><option value="">Весь мир</option></select>
+<select id="genre">
+<option value="">Все жанры</option><option>jungle</option><option>drum and bass</option><option>breakbeat</option><option>dubstep</option><option>uk garage</option><option>electronic</option><option>house</option><option>techno</option><option>trance</option><option>ambient</option><option>chillout</option><option>rock</option><option>indie</option><option>metal</option><option>pop</option><option>dance</option><option>hip-hop</option><option>jazz</option><option>reggae</option>
+</select>
+<button id="favorites" class="quiet" type="button">♡</button>
+</section>
+<section class="player" aria-label="Плеер">
+<div class="now"><span class="equalizer">♫</span><div><b id="stationName">Выбери станцию</b><small id="stationInfo"></small></div></div>
+<div class="controls"><button id="play" disabled aria-label="Воспроизвести">▶</button><button id="stop" disabled aria-label="Остановить">■</button></div>
+<audio id="audio" preload="none"></audio>
+</section>
+<section class="catalog"><div class="count" id="count">Загрузка каталога…</div><div id="stations" class="stations"><div class="loading">Загрузка…</div></div><button id="more" hidden>Показать ещё</button></section>
 </main>
-<footer><span class="footer-brand">неРадио<span>.</span></span><span>Слушай мир на своей волне.</span><a href="https://www.radio-browser.info/" target="_blank" rel="noopener">Radio Browser ↗</a></footer>
-</div>
-<div class="mini-player" id="miniPlayer"><div class="mini-art">н.</div><div class="mini-info"><b id="miniName">неРадио</b><span id="miniSub">Выбери станцию</span></div><button id="miniPlay" type="button" disabled aria-label="Воспроизвести">▶</button></div>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="toast" role="status"></div>
 <script src="./app.js"></script>
 </body></html>
