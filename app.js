@@ -80,25 +80,35 @@ $("stationGrid").addEventListener("keydown",event=>{if((event.key==="Enter"||eve
 $("countrySelect").addEventListener("change",()=>{state.network="";state.genre="";$("genreSelect").value="";loadStations()});
 $("searchInput").addEventListener("input",()=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>{state.page=0;render()},160)});
 $("clearSearch").addEventListener("click",()=>{$("searchInput").value="";state.page=0;render()});
-async function loadNetworkChannel(value){
- const splitAt=value.indexOf(":");const network=value.slice(0,splitAt),name=value.slice(splitAt+1);
+async function loadNetworkStations(value){
+ const network=value==="record:all"?"record":"dfm";
+ const label=network==="record"?"Radio Record":"DFM";
  state.network=value;state.genre="";state.favoritesOnly=false;state.page=0;
- $("stationGrid").innerHTML='<div class="loading"><span class="spinner"></span><span>Ищем поток '+esc(name)+'…</span></div>';
- $("resultCount").textContent="Загружаем канал";
- const queries=network==="record"?[name,"Radio Record "+name,"Record "+name]:[name,"DFM "+name];
+ $("stationGrid").innerHTML='<div class="loading"><span class="spinner"></span><span>Загружаем каналы '+label+'…</span></div>';
+ $("resultCount").textContent="Ищем станции "+label+"…";
+ const queries=network==="record"?["Radio Record","Record"]:["DFM","DFM 101"];
  try{
-  const found=await Promise.all(queries.map(q=>api("/stations/search?"+new URLSearchParams({name:q,limit:"30",hidebroken:"true",order:"clickcount",reverse:"true"}))));
+  const found=await Promise.all(queries.map(q=>api("/stations/search?"+new URLSearchParams({name:q,limit:"500",hidebroken:"true",order:"clickcount",reverse:"true"}))));
   const all=found.flat().filter(s=>s.stationuuid&&(s.url_resolved||s.url));
-  const exact=all.filter(s=>(s.name+" "+s.tags).toLowerCase().includes(name.toLowerCase()));
-  state.stations=[...new Map((exact.length?exact:all).map(s=>[s.stationuuid,s])).values()].slice(0,40);render();
-  if(!state.stations.length){$("stationGrid").innerHTML='<div class="empty"><strong>Прямой поток не найден</strong><span>Канал есть в официальном каталоге сети, но Radio Browser пока не вернул прямой адрес потока.</span><button id="openNetworkSite" type="button">Открыть официальный эфир</button></div>';$("openNetworkSite").addEventListener("click",()=>window.open(network==="record"?"https://www.radiorecord.ru/":"https://dfm.ru/online","_blank","noopener"));$("resultCount").textContent="Поток не найден"}
- }catch(e){toast("Не удалось найти канал. Попробуй ещё раз.")}
+  const key=network==="record"?/record|рекорд/i:/dfm|dance fm/i;
+  const matching=all.filter(s=>key.test([s.name,s.tags,s.homepage,s.url].join(" ")));
+  state.stations=[...new Map((matching.length?matching:all).map(s=>[s.stationuuid,s])).values()];
+  render();
+  if(!state.stations.length){
+   $("stationGrid").innerHTML='<div class="empty"><strong>Каналы не найдены в каталоге</strong><span>Radio Browser пока не вернул доступные прямые потоки этой радиосети. Можно открыть официальный эфир.</span><button id="openNetworkSite" type="button">Открыть официальный эфир</button></div>';
+   $("openNetworkSite").addEventListener("click",()=>window.open(network==="record"?"https://www.radiorecord.ru/":"https://dfm.ru/online","_blank","noopener"));
+   $("resultCount").textContent="Нет доступных потоков";
+  }else{
+   $("countryCount").textContent=label+" · найденные потоки в Radio Browser";
+  }
+ }catch(e){toast("Не удалось загрузить каналы "+label+". Попробуй ещё раз.")}
 }
+
 $("genreSelect").addEventListener("change",event=>{
  const value=event.target.value;state.page=0;state.favoritesOnly=false;
- if(value.startsWith("record:")||value.startsWith("dfm:")){loadNetworkChannel(value);return}
+ if(value==="record:all"||value==="dfm:all"){loadNetworkStations(value);return}
  state.network="";state.genre=value.startsWith("genre:")?value.slice(6):"";
- if(!state.stations.length)loadStations();else render();
+ loadStations();
 });
 $("favoritesBtn").addEventListener("click",()=>{state.favoritesOnly=!state.favoritesOnly;state.page=0;render()});
 $("playerFav").addEventListener("click",()=>{if(state.current)toggleFavorite(state.current.stationuuid)});
