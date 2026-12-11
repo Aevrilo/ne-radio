@@ -57,10 +57,11 @@
       const station=state.stations.find(s=>stationId(s)===row.dataset.id);if(station)playStation(station);
     }));
   }
+  function updateMiniPlayer(){const s=state.current;const dock=$("miniPlayer");dock.classList.toggle("hidden",!s||window.scrollY<220);$("miniName").textContent=s?(s.name||"Без названия"):"Выбери станцию";$("miniMeta").textContent=s?stationMeta(s):"неРадио";$("miniPlayIcon").textContent=state.playing?"Ⅱ":"▶";}
   function updatePlayer(){
     const s=state.current;$("currentStationName").textContent=s?(s.name||"Без названия"):"Выбери свою станцию";$("currentStationMeta").textContent=s?stationMeta(s):"Радио со всего мира — в одном месте";
     $("favoriteCurrent").classList.toggle("active",!!s&&favorites.has(stationId(s)));$("playbackStatus").textContent=state.playing?"СЕЙЧАС В ЭФИРЕ":s?"ЭФИР НА ПАУЗЕ":"ГОТОВ К ВОСПРОИЗВЕДЕНИЮ";
-    $("mainPlay").querySelector(".play-icon").classList.toggle("hidden",state.playing);$("mainPlay").querySelector(".pause-icon").classList.toggle("hidden",!state.playing);renderStations();
+    $("mainPlay").querySelector(".play-icon").classList.toggle("hidden",state.playing);$("mainPlay").querySelector(".pause-icon").classList.toggle("hidden",!state.playing);renderStations();updateMiniPlayer();
   }
   async function playStation(s){
     if(!s||(!s.url_resolved&&!s.url)){toast("У станции нет доступного потока");return;}
@@ -69,6 +70,9 @@
     try{await audio.play();state.playing=true;updatePlayer();}catch(e){state.playing=false;updatePlayer();toast("Не удалось запустить поток этой станции");}
   }
   function toggleFavorite(id){if(favorites.has(id))favorites.delete(id);else favorites.add(id);saveFavorites();updatePlayer();if(state.view==="favorites")loadStations(true);toast(favorites.has(id)?"Добавлено в избранное":"Удалено из избранного");}
+  window.addEventListener("scroll",updateMiniPlayer,{passive:true});
+  $("miniPlay").addEventListener("click",()=>{if(!state.current)return;if(state.playing)audio.pause();else audio.play().catch(()=>toast("Не удалось запустить эфир"));});
+  $("miniPlayer").addEventListener("click",e=>{if(e.target.closest("button"))return;window.scrollTo({top:0,behavior:"smooth"});});
   audio.addEventListener("playing",()=>{state.playing=true;updatePlayer();});audio.addEventListener("pause",()=>{state.playing=false;updatePlayer();});audio.addEventListener("error",()=>{state.playing=false;$("playbackStatus").textContent="ПОТОК НЕДОСТУПЕН";updatePlayer();toast("Станция временно недоступна");});
   $("mainPlay").addEventListener("click",()=>{if(!state.current){toast("Сначала выбери станцию");return;}if(state.playing)audio.pause();else audio.play().catch(()=>toast("Не удалось запустить эфир"));});
   $("favoriteCurrent").addEventListener("click",()=>state.current?toggleFavorite(stationId(state.current)):toast("Сначала выбери станцию"));
