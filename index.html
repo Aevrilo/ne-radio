@@ -2,39 +2,54 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#090b10"><meta name="description" content="неРадио — интернет-радио и музыка без границ">
-<title>неРадио</title><link rel="stylesheet" href="./styles.css">
+<meta name="theme-color" content="#0b0e13"><meta name="description" content="неРадио — интернет-радио со всего мира">
+<title>неРадио — интернет-радио</title>
+<link rel="preconnect" href="https://de1.api.radio-browser.info"><link rel="stylesheet" href="./styles.css">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
-<div class="app">
-<header class="header"><a class="brand" href="#"><span class="brand-icon">н</span><span>не<span class="mint">Радио</span></span></a><span class="live-label"><i></i> INTERNET RADIO</span><button class="icon-button" id="themeBtn" aria-label="Сменить тему">◐</button></header>
+<div class="shell">
+<header class="topbar">
+ <a class="brand" href="#" aria-label="неРадио"><span class="brand-mark">н<span>.</span></span><span>неРадио</span></a>
+ <div class="top-caption"><span class="pulse"></span> МИРОВОЙ ЭФИР</div>
+ <button class="round-btn" id="themeBtn" aria-label="Переключить тему" title="Тема">◐</button>
+</header>
 <main>
-<section class="toolbar">
-<label class="search"><span>⌕</span><input id="searchInput" type="search" placeholder="Поиск станций, стран, жанров" autocomplete="off"><button id="clearSearch" aria-label="Очистить поиск">×</button></label>
-<select id="countrySelect" aria-label="Страна"><option value="RU">Россия</option><option value="">Весь мир</option></select>
-<button class="tool-button" id="favoritesBtn">♡ <span>Избранное</span></button>
-<button class="icon-button" id="refreshBtn" aria-label="Обновить">↻</button>
-</section>
-<section class="player" id="playerCard">
-<div class="cover" id="cover"><span>н</span><small>НЕРАДИО</small></div>
-<div class="player-info"><div class="eyebrow"><i></i> СЕЙЧАС В ЭФИРЕ</div><h1 id="playerName">Выбери свою волну</h1><p id="playerSub">Тысячи радиостанций со всего мира</p><div class="meta"><span id="playerCountry">LIVE RADIO</span><span id="playerQuality">—</span></div>
-<div class="controls"><button id="playBtn" class="play" disabled aria-label="Воспроизвести">▶</button><span id="playStatus">ВЫБЕРИ СТАНЦИЮ</span><button id="playerFav" class="heart" disabled aria-label="В избранное">♡</button></div></div>
-<audio id="audio" preload="none"></audio>
-</section>
-<section class="catalog">
-<div class="section-title"><div><div class="eyebrow">ТВОЯ МУЗЫКАЛЬНАЯ КАРТА</div><h2>Радиостанции</h2></div><span id="resultCount">Загружаем…</span></div>
-<div class="genres" id="genres">
-<button class="chip active" data-genre="">Все</button><button class="chip" data-genre="jungle">Jungle</button><button class="chip" data-genre="dnb">DnB</button><button class="chip" data-genre="liquid funk">Liquid Funk</button><button class="chip" data-genre="electronic">Electronic</button><button class="chip" data-genre="dance">Dance</button><button class="chip" data-genre="house">House</button><button class="chip" data-genre="techno">Techno</button><button class="chip" data-genre="kino">Кино / Цой</button><button class="chip" data-genre="rock">Rock</button><button class="chip" data-genre="pop">Pop</button><button class="chip" data-genre="jazz">Jazz</button><button class="chip" data-genre="chillout">Chillout</button>
-</div>
-<div class="station-grid" id="stationGrid"><div class="loading"><span class="spinner"></span>Подключаем каталог…</div></div>
-<button class="more" id="loadMore" hidden>Показать ещё</button>
-<p class="footnote">Каталог Radio Browser · Доступность эфира зависит от станции</p>
-</section>
+ <section class="intro">
+  <div><p class="kicker">РАДИО БЕЗ ГРАНИЦ</p><h1>Найди свою <em>волну.</em></h1><p class="intro-copy">Тысячи интернет-станций. Любые страны. Один плеер.</p></div>
+  <div class="world-mark" aria-hidden="true">◎<span>LIVE</span></div>
+ </section>
+ <section class="filters" aria-label="Фильтры станций">
+  <label class="searchbox"><span class="search-icon">⌕</span><input id="searchInput" type="search" placeholder="Название станции, город, жанр…" autocomplete="off"><button id="clearSearch" type="button" aria-label="Очистить поиск">×</button></label>
+  <label class="country-wrap"><span>СТРАНА</span><select id="countrySelect" aria-label="Выбрать страну"><option value="">Весь мир</option></select></label>
+  <button class="filter-btn" id="favoritesBtn" type="button"><span>♡</span> Избранное</button>
+  <button class="round-btn refresh" id="refreshBtn" type="button" aria-label="Обновить каталог" title="Обновить">↻</button>
+ </section>
+ <section class="player-panel" id="playerCard">
+  <div class="record-art" id="recordArt"><div class="record-ring"></div><strong>н.</strong><small>НЕРАДИО</small></div>
+  <div class="player-main">
+   <div class="live-line"><span class="pulse"></span><span id="playStatus">ГОТОВ К ВОСПРОИЗВЕДЕНИЮ</span></div>
+   <h2 id="playerName">Выбери радиостанцию</h2>
+   <p id="playerSub">Твой эфир начинается здесь</p>
+   <div class="player-meta"><span id="playerCountry">WORLD RADIO</span><span id="playerQuality">—</span></div>
+   <div class="player-controls"><button class="play-btn" id="playBtn" type="button" disabled aria-label="Воспроизвести">▶</button><div class="control-hint">Нажми на станцию в каталоге, чтобы включить эфир</div><button class="player-heart" id="playerFav" type="button" disabled aria-label="Добавить в избранное">♡</button></div>
+  </div>
+  <audio id="audio" preload="none"></audio>
+ </section>
+ <section class="catalog">
+  <div class="catalog-heading"><div><p class="kicker">ОТКРОЙ НОВОЕ</p><h2>Каталог станций</h2></div><div class="catalog-stats"><strong id="resultCount">Загружаем каталог…</strong><span id="countryCount">Подключаем страны</span></div></div>
+  <div class="genre-row" id="genres" aria-label="Жанры">
+   <button class="genre active" data-genre="">Все станции</button>
+   <button class="genre" data-genre="jungle">Jungle</button><button class="genre" data-genre="drum and bass">Drum &amp; Bass</button><button class="genre" data-genre="liquid funk">Liquid Funk</button><button class="genre" data-genre="electronic">Electronic</button><button class="genre" data-genre="dance">Dance</button><button class="genre" data-genre="house">House</button><button class="genre" data-genre="techno">Techno</button><button class="genre" data-genre="rock">Rock</button><button class="genre" data-genre="pop">Pop</button><button class="genre" data-genre="jazz">Jazz</button><button class="genre" data-genre="chillout">Chillout</button>
+  </div>
+  <div class="station-grid" id="stationGrid"><div class="loading"><span class="spinner"></span><span>Подключаемся к мировому каталогу…</span></div></div>
+  <button class="more-btn" id="loadMore" type="button" hidden>Показать ещё станции</button>
+  <p class="catalog-note">Каталог предоставлен Radio Browser. Доступность потока зависит от вещательной станции.</p>
+ </section>
 </main>
-<footer><span>неРадио</span><span>Слушай шире. Выбирай своё.</span><a href="https://www.radio-browser.info/" target="_blank" rel="noopener">Radio Browser ↗</a></footer>
+<footer><span class="footer-brand">неРадио<span>.</span></span><span>Слушай мир на своей волне.</span><a href="https://www.radio-browser.info/" target="_blank" rel="noopener">Radio Browser ↗</a></footer>
 </div>
-<div class="mobile-player" id="mobilePlayer"><div class="mini-cover">н</div><div class="mini-copy"><b id="miniName">неРадио</b><span id="miniSub">Выбери станцию</span></div><button id="miniPlay" disabled aria-label="Воспроизвести">▶</button></div>
-<div class="toast" id="toast" role="status"></div>
+<div class="mini-player" id="miniPlayer"><div class="mini-art">н.</div><div class="mini-info"><b id="miniName">неРадио</b><span id="miniSub">Выбери станцию</span></div><button id="miniPlay" type="button" disabled aria-label="Воспроизвести">▶</button></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="./app.js"></script>
 </body></html>
