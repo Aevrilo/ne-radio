@@ -52,6 +52,7 @@ function saveFavorites(){try{localStorage.setItem("neradio-favorites",JSON.strin
 function syncFavorite(){if(!state.current)return;const yes=state.favorites.has(state.current.stationuuid);$("playerFav").textContent=yes?"♥":"♡";$("playerFav").classList.toggle("active",yes)}
 function toggleFavorite(id){state.favorites.has(id)?state.favorites.delete(id):state.favorites.add(id);saveFavorites();render();if(state.current?.stationuuid===id)syncFavorite()}
 function updatePlayer(s){
+ $("liveLine").hidden=false;$("playerMeta").hidden=false;
  state.current=s;$("playerName").textContent=s.name||"Без названия";$("playerSub").textContent="Название трека может не передаваться станцией";$("playerCountry").textContent=s.country||"Интернет-радио";$("playerQuality").textContent=s.bitrate?s.bitrate+" kbps":(s.codec||"LIVE");
  $("miniName").textContent=s.name||"Радио";$("miniSub").textContent=[s.country,s.bitrate?s.bitrate+" kbps":""].filter(Boolean).join(" · ");
  $("playBtn").disabled=$("miniPlay").disabled=$("playerFav").disabled=false;

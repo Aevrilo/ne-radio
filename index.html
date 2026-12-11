@@ -25,10 +25,10 @@
  <section class="player-panel" id="playerCard">
   <div class="record-art" id="recordArt"><div class="record-ring"></div><strong>н.</strong><small>НЕРАДИО</small></div>
   <div class="player-main">
-   <div class="live-line"><span class="pulse"></span><span id="playStatus">ГОТОВ К ВОСПРОИЗВЕДЕНИЮ</span></div>
-   <h2 id="playerName">Выбери радиостанцию</h2>
-   <p id="playerSub">Твой эфир начинается здесь</p>
-   <div class="player-meta"><span id="playerCountry">WORLD RADIO</span><span id="playerQuality">—</span></div>
+   <div class="live-line" id="liveLine" hidden><span class="pulse"></span><span id="playStatus"></span></div>
+   <h2 id="playerName"></h2>
+   <p id="playerSub"></p>
+   <div class="player-meta" id="playerMeta" hidden><span id="playerCountry"></span><span id="playerQuality"></span></div>
    <div class="player-controls"><button class="play-btn" id="playBtn" type="button" disabled aria-label="Воспроизвести">▶</button><div class="control-hint">Нажми на станцию в каталоге, чтобы включить эфир</div><button class="player-heart" id="playerFav" type="button" disabled aria-label="Добавить в избранное">♡</button></div>
   </div>
   <audio id="audio" preload="none"></audio>
