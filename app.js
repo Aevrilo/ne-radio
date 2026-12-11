@@ -108,9 +108,7 @@
   function handleStationGridClick(e){const fav=e.target.closest("[data-fav]");if(fav){e.stopPropagation();toggleFav(fav.dataset.fav);return;}const play=e.target.closest("[data-play]");if(play)playStation(play.dataset.play);}
   function handleStationGridKey(e){if((e.key==="Enter"||e.key===" ")&&e.target.matches("[data-play]")){e.preventDefault();playStation(e.target.dataset.play);}}
   $("stationGrid").addEventListener("click",handleStationGridClick);
-  $("kinoGrid").addEventListener("click",handleStationGridClick);
   $("stationGrid").addEventListener("keydown",handleStationGridKey);
-  $("kinoGrid").addEventListener("keydown",handleStationGridKey);
   async function togglePlayback(){if(!state.current)return;if(audio.paused){try{await audio.play();}catch(e){toast("Не удалось возобновить поток");}}else audio.pause();}
   $("playBtn").addEventListener("click",togglePlayback);
   $("dockPlayBtn").addEventListener("click",togglePlayback);
