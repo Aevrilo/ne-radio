@@ -2,7 +2,7 @@
 "use strict";
 const $=id=>document.getElementById(id),audio=$("audio");
 const ROOTS=["https://de1.api.radio-browser.info/json","https://fr1.api.radio-browser.info/json","https://nl1.api.radio-browser.info/json","https://all.api.radio-browser.info/json"];
-const state={stations:[],countries:[],visible:[],current:null,genre:"",favorites:new Set(),favoritesOnly:false,page:0,pageSize:48,controller:null,request:0};
+const state={stations:[],countries:[],visible:[],current:null,genre:"",network:"",favorites:new Set(),favoritesOnly:false,page:0,pageSize:48,controller:null,request:0};
 try{state.favorites=new Set(JSON.parse(localStorage.getItem("neradio-favorites")||"[]"))}catch(e){}
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const splitTags=s=>String(s.tags||"").split(",").map(x=>x.trim()).filter(Boolean);
@@ -46,7 +46,7 @@ function render(){
  $("resultCount").textContent=list.length.toLocaleString("ru-RU")+" станций";
  $("loadMore").hidden=shown.length>=list.length||!list.length;
  $("favoritesBtn").classList.toggle("active",state.favoritesOnly);
- $("genres").querySelectorAll("[data-genre]").forEach(b=>b.classList.toggle("active",b.dataset.genre===state.genre));
+ const genreSelect=$("genreSelect");if(genreSelect)genreSelect.value=state.network?state.network:state.genre?"genre:"+state.genre:"";
 }
 function saveFavorites(){try{localStorage.setItem("neradio-favorites",JSON.stringify([...state.favorites]))}catch(e){}}
 function syncFavorite(){if(!state.current)return;const yes=state.favorites.has(state.current.stationuuid);$("playerFav").textContent=yes?"♥":"♡";$("playerFav").classList.toggle("active",yes)}
@@ -68,7 +68,7 @@ function togglePlayback(){if(!state.current)return;if(audio.paused)audio.play().
 async function loadStations(){
  const request=++state.request;state.controller?.abort();const controller=new AbortController();state.controller=controller;state.page=0;
  $("stationGrid").innerHTML='<div class="loading"><span class="spinner"></span><span>Загружаем радиостанции…</span></div>';$("resultCount").textContent="Ищем станции…";
- const country=$("countrySelect").value;const params=new URLSearchParams({limit:"500",order:"clickcount",reverse:"true",hidebroken:"true"});if(country)params.set("countrycode",country);
+ const country=$("countrySelect").value;const params=new URLSearchParams({limit:"500",order:"clickcount",reverse:"true",hidebroken:"true"});if(country&&!state.network)params.set("countrycode",country);
  try{const data=await api("/stations/search?"+params.toString(),controller.signal);if(request!==state.request)return;state.stations=Array.isArray(data)?data.filter(s=>s.stationuuid&&(s.url_resolved||s.url)):[];render();if(!state.stations.length)toast("В этой выборке нет станций. Попробуй другую страну или весь мир")}
  catch(error){if(error.name==="AbortError"||request!==state.request)return;$("stationGrid").innerHTML='<div class="empty"><strong>Каталог временно недоступен</strong><span>Не получилось получить список станций. Проверь соединение и попробуй ещё раз.</span><button id="retryLoad" type="button">Повторить загрузку</button></div>';$("resultCount").textContent="Нет соединения";$("retryLoad").addEventListener("click",loadStations)}
 }
@@ -77,15 +77,34 @@ $("stationGrid").addEventListener("click",event=>{
  const card=event.target.closest("[data-station]");if(card){const station=state.visible.find(s=>s.stationuuid===card.dataset.station);if(station)playStation(station)}
 });
 $("stationGrid").addEventListener("keydown",event=>{if((event.key==="Enter"||event.key===" ")&&event.target.matches("[data-station]")){event.preventDefault();event.target.click()}});
-$("countrySelect").addEventListener("change",loadStations);
+$("countrySelect").addEventListener("change",()=>{state.network="";state.genre="";$("genreSelect").value="";loadStations()});
 $("searchInput").addEventListener("input",()=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>{state.page=0;render()},160)});
 $("clearSearch").addEventListener("click",()=>{$("searchInput").value="";state.page=0;render()});
-$("genres").addEventListener("click",event=>{const button=event.target.closest("[data-genre]");if(!button)return;state.genre=button.dataset.genre;state.favoritesOnly=false;state.page=0;render()});
+async function loadNetworkChannel(value){
+ const splitAt=value.indexOf(":");const network=value.slice(0,splitAt),name=value.slice(splitAt+1);
+ state.network=value;state.genre="";state.favoritesOnly=false;state.page=0;
+ $("stationGrid").innerHTML='<div class="loading"><span class="spinner"></span><span>Ищем поток '+esc(name)+'…</span></div>';
+ $("resultCount").textContent="Загружаем канал";
+ const queries=network==="record"?[name,"Radio Record "+name,"Record "+name]:[name,"DFM "+name];
+ try{
+  const found=await Promise.all(queries.map(q=>api("/stations/search?"+new URLSearchParams({name:q,limit:"30",hidebroken:"true",order:"clickcount",reverse:"true"}))));
+  const all=found.flat().filter(s=>s.stationuuid&&(s.url_resolved||s.url));
+  const exact=all.filter(s=>(s.name+" "+s.tags).toLowerCase().includes(name.toLowerCase()));
+  state.stations=[...new Map((exact.length?exact:all).map(s=>[s.stationuuid,s])).values()].slice(0,40);render();
+  if(!state.stations.length){$("stationGrid").innerHTML='<div class="empty"><strong>Прямой поток не найден</strong><span>Канал есть в официальном каталоге сети, но Radio Browser пока не вернул прямой адрес потока.</span><button id="openNetworkSite" type="button">Открыть официальный эфир</button></div>';$("openNetworkSite").addEventListener("click",()=>window.open(network==="record"?"https://www.radiorecord.ru/":"https://dfm.ru/online","_blank","noopener"));$("resultCount").textContent="Поток не найден"}
+ }catch(e){toast("Не удалось найти канал. Попробуй ещё раз.")}
+}
+$("genreSelect").addEventListener("change",event=>{
+ const value=event.target.value;state.page=0;state.favoritesOnly=false;
+ if(value.startsWith("record:")||value.startsWith("dfm:")){loadNetworkChannel(value);return}
+ state.network="";state.genre=value.startsWith("genre:")?value.slice(6):"";
+ if(!state.stations.length)loadStations();else render();
+});
 $("favoritesBtn").addEventListener("click",()=>{state.favoritesOnly=!state.favoritesOnly;state.page=0;render()});
 $("playerFav").addEventListener("click",()=>{if(state.current)toggleFavorite(state.current.stationuuid)});
 $("playBtn").addEventListener("click",togglePlayback);$("miniPlay").addEventListener("click",togglePlayback);
 $("loadMore").addEventListener("click",()=>{state.page++;render()});
-$("refreshBtn").addEventListener("click",()=>{loadCountries();loadStations()});
+$("refreshBtn").addEventListener("click",()=>{state.network="";state.genre="";$("genreSelect").value="";loadCountries();loadStations()});
 $("themeBtn").addEventListener("click",()=>{document.body.classList.toggle("light");try{localStorage.setItem("neradio-theme",document.body.classList.contains("light")?"light":"dark")}catch(e){}});
 audio.addEventListener("play",()=>{$("playBtn").textContent=$("miniPlay").textContent="Ⅱ";$("playStatus").textContent="СЕЙЧАС В ЭФИРЕ"});
 audio.addEventListener("pause",()=>{$("playBtn").textContent=$("miniPlay").textContent="▶";if(state.current)$("playStatus").textContent="ПАУЗА"});
