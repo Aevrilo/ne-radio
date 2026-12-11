@@ -15,6 +15,37 @@
  <button class="round-btn" id="themeBtn" aria-label="Переключить тему" title="Тема">◐</button>
 </header>
 <main>
+ <section class="welcome" aria-label="Приветствие неРадио">
+  <div class="welcome-orbit orbit-one"></div><div class="welcome-orbit orbit-two"></div>
+  <div class="welcome-copy">
+   <span class="welcome-kicker"><i></i> ТВОЯ ЧАСТОТА · ТВОЙ МИР</span>
+   <h1>не<span>Радио</span></h1>
+   <p>Музыка звучит по-разному. Найди свою волну.</p>
+  </div>
+  <div class="welcome-cat" aria-hidden="true">
+   <svg viewBox="0 0 300 260" role="presentation">
+    <defs>
+     <linearGradient id="heroFur" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b6ffe9"/><stop offset=".52" stop-color="#76d9d0"/><stop offset="1" stop-color="#b89cff"/></linearGradient>
+     <linearGradient id="heroEar" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d7a7ff"/><stop offset="1" stop-color="#72e8d2"/></linearGradient>
+     <filter id="heroGlow"><feGaussianBlur stdDeviation="5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    </defs>
+    <ellipse cx="150" cy="228" rx="91" ry="12" fill="#9d8aff" opacity=".17"/>
+    <path d="M75 91 61 19 119 54Q150 40 181 54L239 19 225 91Q247 117 236 165 222 221 150 224 78 221 64 165 53 117 75 91Z" fill="#111d2a" stroke="url(#heroFur)" stroke-width="5" filter="url(#heroGlow)"/>
+    <path d="m81 78-9-43 35 28m112 15 9-43-35 28" fill="none" stroke="url(#heroEar)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M78 109Q150 64 222 109" fill="none" stroke="#a8f5e2" stroke-width="5" opacity=".8"/>
+    <path d="M58 123Q43 73 83 63M242 123Q257 73 217 63" fill="none" stroke="#c3a2ff" stroke-width="12" stroke-linecap="round"/>
+    <rect x="43" y="111" width="23" height="48" rx="11" fill="#a5f2dc" stroke="#d7fff2" stroke-width="3"/>
+    <rect x="234" y="111" width="23" height="48" rx="11" fill="#bba0ff" stroke="#eadfff" stroke-width="3"/>
+    <path d="m91 132 42-10-12 25-34 2Zm118 0-42-10 12 25 34 2Z" fill="#a8f4df" filter="url(#heroGlow)"/>
+    <path d="m140 163 10 8 10-8-10 17Z" fill="#d3b5ff"/>
+    <path d="M150 180q-18 17-37 3m37-3q18 17 37 3" fill="none" stroke="#d8eaff" stroke-width="3" stroke-linecap="round"/>
+    <path d="M88 166 53 159m37 20-37 4m159-17 35-7m-37 20 37 4" stroke="#8bead7" stroke-width="3" stroke-linecap="round"/>
+    <path d="M124 44q26-16 52 0" fill="none" stroke="#d2b5ff" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="150" cy="35" r="5" fill="#d2b5ff" filter="url(#heroGlow)"/>
+   </svg>
+  </div>
+  <div class="welcome-scan" aria-hidden="true"></div>
+ </section>
 
  <section class="filters" aria-label="Фильтры станций">
   <label class="searchbox"><span class="search-icon">⌕</span><input id="searchInput" type="search" placeholder="Название станции, город, жанр…" autocomplete="off"><button id="clearSearch" type="button" aria-label="Очистить поиск">×</button></label>
