@@ -5,7 +5,7 @@
   const audio = $("audio");
   const state = { stations: [], filtered: [], favorites: new Set(JSON.parse(localStorage.getItem("neradio-favorites") || "[]")), current: null, page: 0, pageSize: 60, favoritesOnly: false, russiaOnly: true, genre: "", searchTimer: null, loading: false };
   const excluded = /news|talk|speech|politic|religio|church|worship|gospel|kids|children|sport|shopping|teleshop|weather|traffic|инфо|новост|полит|религ|детск|спорт|погод|телемагаз/i;
-  const genres = ["electronic","dance","house","techno","trance","drum and bass","jungle","disco","edm","rock","alternative","metal","pop","indie","hip hop","rap","r&b","soul","funk","jazz","blues","classical","ambient","chillout","lounge","reggae","latin","folk"];
+  const genres = ["electronic","dance","house","techno","trance","drum and bass","dnb","jungle","liquid funk","disco","edm","rock","alternative","metal","pop","indie","hip hop","rap","r&b","soul","funk","jazz","blues","classical","ambient","chillout","lounge","reggae","latin","folk"];
   const safe = (v) => String(v || "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove("show"),2600);}
   function saveFavorites(){localStorage.setItem("neradio-favorites",JSON.stringify([...state.favorites]));}
@@ -15,13 +15,12 @@
   function stationCard(s){
     const fav=state.favorites.has(s.stationuuid), logo=s.favicon?'<img loading="lazy" src="'+safe(s.favicon)+'" alt="" onerror="this.remove()">':"н";
     const tags=stationTags(s).slice(0,2).join(" · ") || s.codec || "Радио";
-    const active=state.current&&state.current.stationuuid===s.stationuuid&&!audio.paused;
-    return '<article class="station-card"><div class="station-logo">'+logo+'</div><div class="station-details" data-play="'+safe(s.stationuuid)+'"><h3>'+safe(s.name)+'</h3><p>'+safe([s.country,s.state].filter(Boolean).join(" · ")||"Страна не указана")+'</p><div class="station-bottom">'+safe(tags)+' <span class="station-bitrate"> · '+safe(quality(s))+'</span></div></div><div class="station-buttons"><button class="station-play" data-play="'+safe(s.stationuuid)+'" aria-label="Воспроизвести">'+(active?"Ⅱ":"▶")+'</button><button class="station-fav '+(fav?"saved":"")+'" data-fav="'+safe(s.stationuuid)+'" aria-label="Избранное">'+(fav?"♥":"♡")+'</button></div></article>';
+    return '<article class="station-card" data-play="'+safe(s.stationuuid)+'" role="button" tabindex="0" aria-label="Слушать '+safe(s.name)+'"><div class="station-logo">'+logo+'</div><div class="station-details"><h3>'+safe(s.name)+'</h3><p>'+safe([s.country,s.state].filter(Boolean).join(" · ")||"Страна не указана")+'</p><div class="station-bottom">'+safe(tags)+' <span class="station-bitrate"> · '+safe(quality(s))+'</span></div></div><button class="station-fav '+(fav?"saved":"")+'" data-fav="'+safe(s.stationuuid)+'" aria-label="Избранное">'+(fav?"♥":"♡")+'</button></article>';
   }
   function render(){
     let list=state.stations.filter(isMusicStation);
     if(state.russiaOnly) list=list.filter(s=>(s.countrycode||"").toUpperCase()==="RU");
-    if(state.genre) list=list.filter(s=>((s.tags||"").toLowerCase()).includes(state.genre.toLowerCase()));
+    if(state.genre){const tags=(s)=>(s.tags||"").toLowerCase();const aliases=state.genre==="dnb"?["dnb","drum and bass","drum & bass"]:state.genre==="drum and bass"?["drum and bass","drum & bass","dnb"]:[state.genre];list=list.filter(s=>aliases.some(g=>tags(s).includes(g)));}
     if(state.favoritesOnly) list=list.filter(s=>state.favorites.has(s.stationuuid));
     const q=$("searchInput").value.trim().toLowerCase();
     if(q) list=list.filter(s=>[s.name,s.country,s.state,s.tags,s.language].join(" ").toLowerCase().includes(q));
@@ -41,7 +40,7 @@
     const params=new URLSearchParams({limit:"300",order:"clickcount",reverse:"true",hidebroken:"true"});
     const q=$("searchInput").value.trim();if(q)params.set("name",q);
     const country=$("countrySelect").value;if(country)params.set("countrycode",country);
-    const genre=$("genreSelect").value||state.genre;if(genre)params.set("tag",genre);
+    const genre=$("genreSelect").value||state.genre;if(genre)params.set("tag",genre==="dnb"?"drum and bass":genre);
     try{
       const data=await api("/stations/search?"+params.toString());
       const unique=new Map();data.forEach(s=>{if(s.stationuuid)unique.set(s.stationuuid,s);});
@@ -62,7 +61,7 @@
     try{
       const tags=await api("/tags?order=stationcount&reverse=true&limit=250");
       const available=new Set(tags.map(t=>t.name.toLowerCase()));
-      const curated=genres.filter(g=>available.has(g));
+      const curated=genres.filter(g=>available.has(g)||["jungle","dnb","drum and bass","liquid funk"].includes(g));
       $("genreSelect").innerHTML='<option value="">Все жанры</option>'+curated.map(g=>'<option value="'+safe(g)+'">'+safe(g.replace(/\b\w/g,c=>c.toUpperCase()))+'</option>').join("");
     }catch(e){}
   }
