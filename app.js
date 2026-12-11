@@ -3,7 +3,7 @@
   const API = "https://all.api.radio-browser.info/json";
   const $ = (id) => document.getElementById(id);
   const audio = $("audio");
-  const state = { stations: [], filtered: [], favorites: new Set(JSON.parse(localStorage.getItem("neradio-favorites") || "[]")), current: null, page: 0, pageSize: 60, favoritesOnly: false, russiaOnly: true, genre: "", searchTimer: null, loading: false };
+  const state = { stations: [], filtered: [], favorites: new Set(JSON.parse(localStorage.getItem("neradio-favorites") || "[]")), current: null, specialStations: [], page: 0, pageSize: 60, favoritesOnly: false, russiaOnly: true, genre: "", searchTimer: null, loading: false };
   const excluded = /news|talk|speech|politic|religio|church|worship|gospel|kids|children|sport|shopping|teleshop|weather|traffic|инфо|новост|полит|религ|детск|спорт|погод|телемагаз/i;
   const genres = ["electronic","dance","house","techno","trance","drum and bass","dnb","jungle","liquid funk","disco","edm","rock","alternative","metal","pop","indie","hip hop","rap","r&b","soul","funk","jazz","blues","classical","ambient","chillout","lounge","reggae","latin","folk"];
   const safe = (v) => String(v || "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -65,8 +65,30 @@
       $("genreSelect").innerHTML='<option value="">Все жанры</option>'+curated.map(g=>'<option value="'+safe(g)+'">'+safe(g.replace(/\b\w/g,c=>c.toUpperCase()))+'</option>').join("");
     }catch(e){}
   }
+  async function loadKinoStations(){
+    const queries=[
+      {name:"Кино",limit:"40",order:"clickcount",reverse:"true",hidebroken:"true"},
+      {name:"Виктор Цой",limit:"30",order:"clickcount",reverse:"true",hidebroken:"true"},
+      {name:"Цой",limit:"30",order:"clickcount",reverse:"true",hidebroken:"true"},
+      {tag:"русский рок",limit:"40",order:"clickcount",reverse:"true",hidebroken:"true"},
+      {tag:"russian rock",limit:"30",order:"clickcount",reverse:"true",hidebroken:"true"}
+    ];
+    try{
+      const batches=await Promise.all(queries.map(q=>api("/stations/search?"+new URLSearchParams(q).toString()).catch(()=>[])));
+      const unique=new Map();
+      batches.flat().forEach(s=>{if(s.stationuuid)unique.set(s.stationuuid,s);});
+      const matches=[...unique.values()].filter(s=>{
+        const text=[s.name,s.tags,s.language].join(" ").toLowerCase();
+        return /кино|виктор\s*цой|цой|русский рок|russian rock|soviet rock/.test(text);
+      }).sort((a,b)=>(b.clickcount||0)-(a.clickcount||0)).slice(0,18);
+      state.specialStations=matches;
+      $("kinoGrid").innerHTML=matches.length?matches.map(stationCard).join(""):'<div class="empty-state">Пока не удалось найти отдельные станции по этой теме. Попробуй поискать «Кино» или «Цой» в общем каталоге.</div>';
+    }catch(e){
+      $("kinoGrid").innerHTML='<div class="empty-state">Подборка временно недоступна.</div>';
+    }
+  }
   async function playStation(uuid){
-    const s=state.stations.find(x=>x.stationuuid===uuid)||state.filtered.find(x=>x.stationuuid===uuid);
+    const s=state.stations.find(x=>x.stationuuid===uuid)||state.filtered.find(x=>x.stationuuid===uuid)||state.specialStations.find(x=>x.stationuuid===uuid);
     if(!s)return;
     state.current=s;$("playerName").textContent=s.name;$("trackName").textContent="Название трека не передаётся станцией";$("playerCountry").textContent=s.country||"—";$("playerQuality").textContent=quality(s);$("playerCodec").textContent=s.codec||"кодек н/д";
     $("playerArt").innerHTML=s.favicon?'<img src="'+safe(s.favicon)+'" alt="" style="width:100%;height:100%;object-fit:contain;background:#fff;border-radius:inherit" onerror="this.remove()">':"н<span>R</span>";
@@ -80,7 +102,9 @@
   }
   function updateFavPlayer(){if(!state.current)return;const yes=state.favorites.has(state.current.stationuuid);$("playerFav").textContent=yes?"♥":"♡";$("playerFav").classList.toggle("saved",yes);}
   function toggleFav(uuid){if(state.favorites.has(uuid))state.favorites.delete(uuid);else state.favorites.add(uuid);saveFavorites();render();updateFavPlayer();}
-  $("stationGrid").addEventListener("click",e=>{const fav=e.target.closest("[data-fav]");if(fav){e.stopPropagation();toggleFav(fav.dataset.fav);return;}const play=e.target.closest("[data-play]");if(play)playStation(play.dataset.play);});
+  function handleStationGridClick(e){const fav=e.target.closest("[data-fav]");if(fav){e.stopPropagation();toggleFav(fav.dataset.fav);return;}const play=e.target.closest("[data-play]");if(play)playStation(play.dataset.play);}
+  $("stationGrid").addEventListener("click",handleStationGridClick);
+  $("kinoGrid").addEventListener("click",handleStationGridClick);
   async function togglePlayback(){if(!state.current)return;if(audio.paused){try{await audio.play();}catch(e){toast("Не удалось возобновить поток");}}else audio.pause();}
   $("playBtn").addEventListener("click",togglePlayback);
   $("dockPlayBtn").addEventListener("click",togglePlayback);
@@ -102,5 +126,5 @@
   $("navSearch").addEventListener("click",()=>{$("searchArea").scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>$("searchInput").focus(),250);});
   document.addEventListener("keydown",e=>{if(e.key==="/"&&!["INPUT","TEXTAREA"].includes(document.activeElement.tagName)){e.preventDefault();$("searchInput").focus();}});
   const tg=window.Telegram?.WebApp;if(tg){tg.ready();tg.expand();try{tg.setHeaderColor("#101116");tg.setBackgroundColor("#101116");}catch(e){}}
-  loadFilters().then(()=>loadStations());
+  loadFilters().then(()=>{loadStations();loadKinoStations();});
 })();
