@@ -1,5 +1,6 @@
 (() => {
   const API = "https://all.api.radio-browser.info/json";
+  const TUNEPING_API = "https://api.tuneping.com/v1";
   const audio = document.getElementById("audio"), list = document.getElementById("stationList");
   const searchInput = document.getElementById("searchInput"), countrySelect = document.getElementById("countrySelect"), genreSelect = document.getElementById("genreSelect"), loadMore = document.getElementById("loadMore");
   const state = {stations:[],current:null,playing:false,offset:0,limit:30,view:"all",loading:false};
@@ -7,6 +8,7 @@
   const $ = id => document.getElementById(id);
   const esc = value => String(value ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   let searchTimer,toastTimer,pendingLoad=false,pendingReset=false;
+  let trackPollTimer=null,trackPollStation=null,trackRequestId=0;
   async function api(path) {
     const response = await fetch(API+path);
     if (!response.ok) throw new Error("Radio Browser: "+response.status);
@@ -61,6 +63,53 @@
       const station=state.stations.find(s=>stationId(s)===row.dataset.id);if(station)playStation(station);
     }));
   }
+  function setTrackInfo(message){$("trackName").textContent=message;}
+  function stopTrackPolling(){
+    if(trackPollTimer){clearInterval(trackPollTimer);trackPollTimer=null;}
+    trackPollStation=null;
+    trackRequestId++;
+  }
+  async function refreshTrackInfo(){
+    const station=state.current,id=station?.stationuuid,requestId=++trackRequestId;
+    if(!state.playing||!id)return;
+    try{
+      const response=await fetch(TUNEPING_API+"/stations/"+encodeURIComponent(id)+"/now-playing",{headers:{Accept:"application/json"}});
+      if(requestId!==trackRequestId||!state.playing||stationId(state.current)!==stationId(station))return;
+      if(response.status===404){setTrackInfo("Название песни для этой станции пока недоступно");return;}
+      if(!response.ok)throw new Error("Tuneping API: "+response.status);
+      const payload=await response.json();
+      if(requestId!==trackRequestId||!state.playing||stationId(state.current)!==stationId(station))return;
+      const row=Array.isArray(payload?.data)?payload.data[0]:payload?.data||payload;
+      if(!row){setTrackInfo("Станция пока не передаёт название песни");return;}
+      const classification=String(row.classification||"").toLowerCase();
+      if(classification&&classification!=="song"){
+        const messages={ident:"Сейчас звучит идентификатор радиостанции",programme:"Сейчас в эфире передача",ad_break:"Сейчас рекламная пауза",empty:"Станция не передаёт название композиции",junk:"Нет доступной информации о песне",unknown:"Не удалось определить композицию"};
+        setTrackInfo(messages[classification]||"Сейчас не музыкальная композиция");
+        return;
+      }
+      const confirmedAt=Date.parse(row.confirmed_at||row.observed_at||"");
+      if(Number.isFinite(confirmedAt)&&Date.now()-confirmedAt>10*60*1000){
+        setTrackInfo("Нет свежей информации о песне");
+        return;
+      }
+      const artist=String(row.artist||"").trim(),title=String(row.title||"").trim(),rawTitle=String(row.raw_title||"").trim();
+      setTrackInfo(artist&&title?artist+" — "+title:title||artist||rawTitle||"Станция пока не передаёт название песни");
+    }catch(error){
+      if(requestId===trackRequestId)setTrackInfo("Информация о песне временно недоступна");
+      console.warn("Не удалось получить метаданные Tuneping",error);
+    }
+  }
+  function startTrackPolling(){
+    const id=state.current?.stationuuid;
+    if(!state.playing)return;
+    if(!id){setTrackInfo("Для этой станции данные о песне недоступны");return;}
+    if(trackPollTimer&&trackPollStation===id)return;
+    stopTrackPolling();
+    trackPollStation=id;
+    setTrackInfo("Получаем информацию о треке…");
+    refreshTrackInfo();
+    trackPollTimer=setInterval(()=>{if(state.playing)refreshTrackInfo();else stopTrackPolling();},60000);
+  }
   function updatePlayer(){
     $("mainPlay").querySelector(".play-icon").classList.toggle("hidden",state.playing);$("mainPlay").querySelector(".pause-icon").classList.toggle("hidden",!state.playing);
     const nowPlaying=$("nowPlaying");
@@ -71,11 +120,11 @@
   async function playStation(s){
     if(!s||(!s.url_resolved&&!s.url)){toast("У станции нет доступного потока");return;}
     if(state.current&&stationId(state.current)===stationId(s)&&state.playing){audio.pause();return;}
-    state.current=s;audio.src=s.url_resolved||s.url;
-    try{await audio.play();state.playing=true;updatePlayer();}catch(e){state.playing=false;updatePlayer();toast("Не удалось запустить поток этой станции");}
+    state.current=s;state.playing=false;stopTrackPolling();setTrackInfo("Подключаемся к радиостанции…");audio.src=s.url_resolved||s.url;
+    try{await audio.play();state.playing=true;updatePlayer();startTrackPolling();}catch(e){state.playing=false;stopTrackPolling();setTrackInfo("Эта радиостанция не запустилась");updatePlayer();toast("Не удалось запустить поток этой станции");}
   }
   function toggleFavorite(id){if(favorites.has(id))favorites.delete(id);else favorites.add(id);const saved=saveFavorites();updatePlayer();if(state.view==="favorites")loadStations(true);toast(saved?(favorites.has(id)?"Добавлено в избранное":"Удалено из избранного"):"Не удалось сохранить избранное в браузере");}
-  audio.addEventListener("playing",()=>{state.playing=true;updatePlayer();});audio.addEventListener("pause",()=>{state.playing=false;updatePlayer();});audio.addEventListener("error",()=>{state.playing=false;updatePlayer();toast("Станция временно недоступна");});
+  audio.addEventListener("playing",()=>{state.playing=true;updatePlayer();startTrackPolling();});audio.addEventListener("pause",()=>{state.playing=false;stopTrackPolling();setTrackInfo("Воспроизведение приостановлено");updatePlayer();});audio.addEventListener("error",()=>{state.playing=false;stopTrackPolling();setTrackInfo("Поток радиостанции временно недоступен");updatePlayer();toast("Станция временно недоступна");});
   $("mainPlay").addEventListener("click",()=>{if(!state.current){toast("Сначала выбери станцию");return;}if(state.playing)audio.pause();else audio.play().catch(()=>toast("Не удалось запустить эфир"));});
   function stepStation(direction){const items=state.stations;if(!items.length){toast("Список станций пуст");return;}let index=state.current?items.findIndex(s=>stationId(s)===stationId(state.current)):-1;index=(index+direction+items.length)%items.length;playStation(items[index]);}
   $("previousStation").addEventListener("click",()=>stepStation(-1));
