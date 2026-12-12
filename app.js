@@ -62,7 +62,11 @@
     }));
   }
   function updatePlayer(){
-    $("mainPlay").querySelector(".play-icon").classList.toggle("hidden",state.playing);$("mainPlay").querySelector(".pause-icon").classList.toggle("hidden",!state.playing);renderStations();
+    $("mainPlay").querySelector(".play-icon").classList.toggle("hidden",state.playing);$("mainPlay").querySelector(".pause-icon").classList.toggle("hidden",!state.playing);
+    const nowPlaying=$("nowPlaying");
+    nowPlaying.querySelector(".now-playing-label").textContent=state.playing?"СЕЙЧАС ИГРАЕТ":state.current?"ВЫБРАННАЯ СТАНЦИЯ":"СЕЙЧАС ИГРАЕТ";
+    nowPlaying.querySelector(".now-playing-name").textContent=state.current?.name||"Станция не выбрана";
+    renderStations();
   }
   async function playStation(s){
     if(!s||(!s.url_resolved&&!s.url)){toast("У станции нет доступного потока");return;}
