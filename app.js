@@ -698,10 +698,16 @@
     const handlers = [
       ["play", () => {
         if (!state.current) return;
+        const reqId = playRequestId;
         pauseIntentRequestId = -1;
         state.status = "loading";
         updatePlayer();
-        audio.play().catch(() => {});
+        audio.play().catch(() => {
+          if (reqId !== playRequestId) return;
+          state.status = "error";
+          setTrackInfo("Не удалось запустить эфир");
+          updatePlayer();
+        });
       }],
       ["pause", () => { pauseIntentRequestId = playRequestId; audio.pause(); }],
       ["previoustrack", () => stepStation(-1)],
