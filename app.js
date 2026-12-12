@@ -11,7 +11,6 @@
   const CLOUD_FAV_META_KEY = "neradio_fav_meta";
   const CLOUD_FAV_CHUNK_PREFIX = "neradio_fav_c_";
   const CLOUD_CHUNK_SAFE_LEN = 3800;
-  const VOLUME_KEY = "neradio-volume";
 
   // Опционально: укажи "https://t.me/<bot_username>/<app_name>", если нужно формировать t.me ссылки с startapp
   const BOT_MINIAPP_URL = "";
@@ -23,8 +22,6 @@
   const countrySelect = document.getElementById("countrySelect");
   const genreSelect = document.getElementById("genreSelect");
   const loadMore = document.getElementById("loadMore");
-  const volumeSlider = document.getElementById("volumeSlider");
-  const volumeValue = document.getElementById("volumeValue");
 
   const tg = window.Telegram?.WebApp || null;
 
@@ -497,27 +494,6 @@
       return enqueueCloudSave(snapshot);
     }
     return Promise.resolve(localOk);
-  }
-
-  // --- Громкость ---
-  function initVolume() {
-    let saved = 100;
-    try {
-      const raw = Number(localStorage.getItem(VOLUME_KEY));
-      if (Number.isFinite(raw) && raw >= 0 && raw <= 100) saved = raw;
-    } catch {}
-    volumeSlider.value = String(saved);
-    volumeValue.textContent = saved + "%";
-    audio.volume = saved / 100;
-
-    volumeSlider.addEventListener("input", () => {
-      const val = Number(volumeSlider.value);
-      audio.volume = val / 100;
-      volumeValue.textContent = val + "%";
-      try {
-        localStorage.setItem(VOLUME_KEY, String(val));
-      } catch {}
-    });
   }
 
   // --- Radio Browser API с таймаутом и переключением зеркал ---
@@ -1273,7 +1249,6 @@
   });
 
   initTelegram();
-  initVolume();
   setupMediaSessionHandlers();
   loadFavorites().then(async () => {
     await Promise.allSettled([loadFilters(), loadStations(true)]);

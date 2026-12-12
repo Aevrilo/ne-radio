@@ -242,33 +242,6 @@ main { padding-top: 24px; }
   animation: spin .75s linear infinite;
 }
 
-.volume-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--muted2);
-  font-size: 9px;
-  letter-spacing: 1px;
-  font-weight: 700;
-  width: min(100%, 300px);
-  padding-top: 4px;
-}
-
-.volume-row input {
-  flex: 1;
-  accent-color: var(--green);
-  min-width: 60px;
-  cursor: pointer;
-}
-
-.volume-row span:last-child {
-  font-size: 10px;
-  letter-spacing: 0;
-  color: var(--muted);
-  min-width: 32px;
-  text-align: right;
-}
-
 .catalog-section { padding: 36px 0 30px; }
 
 .search-box {
@@ -624,8 +597,6 @@ main { padding-top: 24px; }
   .player-controls { gap: 18px; }
   .round-control { width: 42px; height: 42px; }
   .play-button { width: 46px; height: 46px; }
-
-  .is-telegram .volume-row { display: none; }
 
   .catalog-section { padding: 24px 0 16px; }
   .search-box kbd { display: none; }
