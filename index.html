@@ -21,16 +21,14 @@
     </header>
     <main>
       <section class="player-panel" aria-label="Радиоплеер">
-        <div class="player-art"><div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div><div class="art-core"><svg viewBox="0 0 64 64"><path d="M12 25 15 8l15 11h4L49 8l3 18c5 5 7 11 5 18-3 10-13 15-25 15S10 54 7 44c-2-7 0-14 5-19Z"/><path d="M19 34h8m10 0h8M26 44q6 5 12 0"/></svg></div><span class="art-label">неРадио</span></div>
         <div class="player-info"><div class="eyebrow"><span class="status-dot"></span><span id="playbackStatus">ГОТОВ К ВОСПРОИЗВЕДЕНИЮ</span></div><h1 id="currentStationName">Выбери свою станцию</h1><p id="currentStationMeta">Радио со всего мира — в одном месте</p>
           <div class="player-controls"><button class="round-control" id="favoriteCurrent" aria-label="Добавить в избранное" title="В избранное"><svg viewBox="0 0 24 24"><path d="M20.8 8.8c0 4.2-8.8 10-8.8 10S3.2 13 3.2 8.8A4.4 4.4 0 0 1 12 6.5a4.4 4.4 0 0 1 8.8 2.3Z"/></svg></button><button class="play-button" id="mainPlay" aria-label="Воспроизвести"><svg class="play-icon" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></svg><svg class="pause-icon hidden" viewBox="0 0 24 24"><path d="M7 5h4v14H7zm7 0h4v14h-4z"/></svg></button><button class="round-control" id="volumeButton" aria-label="Громкость" title="Громкость"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6l-5 4H4Zm12-2a6 6 0 0 1 0 8m2-11a10 10 0 0 1 0 14"/></svg></button></div>
           <div class="volume-row"><span>ГРОМКОСТЬ</span><input id="volume" type="range" min="0" max="1" step=".01" value=".8"><span id="volumeValue">80%</span></div>
         </div>
       </section>
       <section class="catalog-section" id="catalog">
-        <div class="section-heading"><div><p class="eyebrow">МИРОВОЙ ЭФИР</p><h2>Найди свою волну</h2></div><button class="text-button" id="refreshButton"><svg viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5m-4-1a7 7 0 0 1 12-4l3 3M4 14l3 3a7 7 0 0 0 12-4"/></svg> Обновить</button></div>
         <div class="search-box"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input id="searchInput" type="search" placeholder="Название станции, город или страна..." autocomplete="off"><kbd>⌕</kbd></div>
-        <div class="filters"><label class="filter-field"><span>СТРАНА</span><select id="countrySelect"><option value="">Все страны</option></select></label><label class="filter-field"><span>ЖАНР</span><select id="genreSelect"><option value="">Все жанры</option></select></label><button class="clear-filters" id="clearFilters">Сбросить</button></div>
+        <div class="filters"><label class="filter-field"><span>СТРАНА</span><select id="countrySelect"><option value="">Все страны</option></select></label><label class="filter-field"><span>ЖАНР</span><select id="genreSelect"><option value="">Все жанры</option></select></label><button class="favorites-filter-button" id="favoritesButton">Избранное</button></div>
         <div class="list-heading"><h3 id="listTitle">Популярные станции</h3><span id="stationCount">Загрузка...</span></div>
         <div class="station-list" id="stationList" aria-live="polite"><div class="loading-state"><span class="loader"></span><span>Загружаем радиостанции...</span></div></div>
         <button class="load-more hidden" id="loadMore">Загрузить ещё</button>
@@ -39,7 +37,5 @@
     </main>
     <footer class="footer"><span>неРадио</span><span>INTERNET RADIO PLAYER</span></footer>
   </div>
-  <div class="mini-player hidden" id="miniPlayer"><div class="mini-copy"><strong id="miniName">Выбери станцию</strong><span id="miniMeta">неРадио</span></div><button id="miniPlay" aria-label="Воспроизвести или поставить на паузу"><span id="miniPlayIcon">▶</span></button></div>
-  <nav class="bottom-nav" aria-label="Основная навигация"><button class="nav-item active" data-view="all"><svg viewBox="0 0 24 24"><path d="M4 8v8m4-12v16m4-12v8m4-12v16m4-12v8"/></svg><span>Эфир</span></button><button class="nav-item" data-view="favorites"><svg viewBox="0 0 24 24"><path d="M20.8 8.8c0 4.2-8.8 10-8.8 10S3.2 13 3.2 8.8A4.4 4.4 0 0 1 12 6.5a4.4 4.4 0 0 1 8.8 2.3Z"/></svg><span>Избранное</span></button><button class="nav-item" data-view="countries"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span>Страны</span></button></nav>
   <div class="toast" id="toast" role="status"></div><audio id="audio" preload="none"></audio><script src="./app.js"></script>
 </body></html>
