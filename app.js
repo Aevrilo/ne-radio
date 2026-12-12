@@ -657,22 +657,18 @@
         return;
       }
 
-      const reqId = ++playRequestId;
+      ++playRequestId;
+      pauseIntentRequestId = -1;
       activeStreamUrl = streamUrl;
-      state.status = "loading";
-      setTrackInfo("Подключаемся к станции…");
-      updatePlayer();
+      state.status = "paused";
+      stopTrackPolling();
+      setTrackInfo("Станция открыта по ссылке. Нажми Play, чтобы включить эфир");
+      audio.pause();
+      audio.removeAttribute("src");
+      audio.load();
       audio.src = streamUrl;
-      try {
-        await audio.play();
-      } catch {
-        if (reqId !== playRequestId) return;
-        // Автозапуск заблокирован окружением — оставляем станцию готовой к запуску по клику
-        state.status = "paused";
-        stopTrackPolling();
-        setTrackInfo("Нажми Play, чтобы включить эфир");
-        updatePlayer();
-      }
+      audio.load();
+      updatePlayer();
     } catch (e) {
       console.warn("Не удалось загрузить станцию по ссылке:", e);
     }
