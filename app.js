@@ -108,7 +108,7 @@
     trackPollStation=id;
     setTrackInfo("Получаем информацию о треке…");
     refreshTrackInfo();
-    trackPollTimer=setInterval(()=>{if(state.playing)refreshTrackInfo();else stopTrackPolling();},60000);
+    trackPollTimer=setInterval(()=>{if(state.playing)refreshTrackInfo();else stopTrackPolling();},90000);
   }
   function updatePlayer(){
     $("mainPlay").querySelector(".play-icon").classList.toggle("hidden",state.playing);$("mainPlay").querySelector(".pause-icon").classList.toggle("hidden",!state.playing);
