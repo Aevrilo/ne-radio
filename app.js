@@ -73,8 +73,8 @@
   function stepStation(direction){const items=state.stations;if(!items.length){toast("Список станций пуст");return;}let index=state.current?items.findIndex(s=>stationId(s)===stationId(state.current)):-1;index=(index+direction+items.length)%items.length;playStation(items[index]);}
   $("previousStation").addEventListener("click",()=>stepStation(-1));
   $("nextStation").addEventListener("click",()=>stepStation(1));
-  [countrySelect,genreSelect].forEach(el=>el.addEventListener("change",()=>{state.view="all";setActiveNav("all");loadStations(true);}));
-  searchInput.addEventListener("input",()=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>{state.view="all";setActiveNav("all");loadStations(true);},450);});
+  [countrySelect,genreSelect].forEach(el=>el.addEventListener("change",()=>{state.view="all";loadStations(true);}));
+  searchInput.addEventListener("input",()=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>{state.view="all";loadStations(true);},350);});
   loadMore.addEventListener("click",()=>{state.offset+=state.limit;loadStations(false);});
   $("favoritesButton").addEventListener("click",()=>{state.view=state.view==="favorites"?"all":"favorites";if(state.view==="favorites"){searchInput.value="";countrySelect.value="";genreSelect.value="";}loadStations(true);});
   loadFilters().then(()=>loadStations(true));
