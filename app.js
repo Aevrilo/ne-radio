@@ -59,26 +59,23 @@
     }));
   }
   function updatePlayer(){
-    const s=state.current;$("currentStationName").textContent=s?(s.name||"Без названия"):"Выбери свою станцию";$("currentStationMeta").textContent=s?stationMeta(s):"Радио со всего мира — в одном месте";
-    $("favoriteCurrent").classList.toggle("active",!!s&&favorites.has(stationId(s)));$("playbackStatus").textContent=state.playing?"СЕЙЧАС В ЭФИРЕ":s?"ЭФИР НА ПАУЗЕ":"ГОТОВ К ВОСПРОИЗВЕДЕНИЮ";
     $("mainPlay").querySelector(".play-icon").classList.toggle("hidden",state.playing);$("mainPlay").querySelector(".pause-icon").classList.toggle("hidden",!state.playing);renderStations();
   }
   async function playStation(s){
     if(!s||(!s.url_resolved&&!s.url)){toast("У станции нет доступного потока");return;}
     if(state.current&&stationId(state.current)===stationId(s)&&state.playing){audio.pause();return;}
-    state.current=s;audio.src=s.url_resolved||s.url;$("playbackStatus").textContent="ПОДКЛЮЧЕНИЕ К ЭФИРУ";
+    state.current=s;audio.src=s.url_resolved||s.url;
     try{await audio.play();state.playing=true;updatePlayer();}catch(e){state.playing=false;updatePlayer();toast("Не удалось запустить поток этой станции");}
   }
   function toggleFavorite(id){if(favorites.has(id))favorites.delete(id);else favorites.add(id);saveFavorites();updatePlayer();if(state.view==="favorites")loadStations(true);toast(favorites.has(id)?"Добавлено в избранное":"Удалено из избранного");}
-  audio.addEventListener("playing",()=>{state.playing=true;updatePlayer();});audio.addEventListener("pause",()=>{state.playing=false;updatePlayer();});audio.addEventListener("error",()=>{state.playing=false;$("playbackStatus").textContent="ПОТОК НЕДОСТУПЕН";updatePlayer();toast("Станция временно недоступна");});
+  audio.addEventListener("playing",()=>{state.playing=true;updatePlayer();});audio.addEventListener("pause",()=>{state.playing=false;updatePlayer();});audio.addEventListener("error",()=>{state.playing=false;updatePlayer();toast("Станция временно недоступна");});
   $("mainPlay").addEventListener("click",()=>{if(!state.current){toast("Сначала выбери станцию");return;}if(state.playing)audio.pause();else audio.play().catch(()=>toast("Не удалось запустить эфир"));});
-  $("favoriteCurrent").addEventListener("click",()=>state.current?toggleFavorite(stationId(state.current)):toast("Сначала выбери станцию"));
-  $("volume").addEventListener("input",e=>{audio.volume=Number(e.target.value);$("volumeValue").textContent=Math.round(audio.volume*100)+"%";});
-  $("volumeButton").addEventListener("click",()=>{const v=$("volume");v.value=Number(v.value)>0?0:.8;v.dispatchEvent(new Event("input"));});
+  function stepStation(direction){const items=state.stations;if(!items.length){toast("Список станций пуст");return;}let index=state.current?items.findIndex(s=>stationId(s)===stationId(state.current)):-1;index=(index+direction+items.length)%items.length;playStation(items[index]);}
+  $("previousStation").addEventListener("click",()=>stepStation(-1));
+  $("nextStation").addEventListener("click",()=>stepStation(1));
   [countrySelect,genreSelect].forEach(el=>el.addEventListener("change",()=>{state.view="all";setActiveNav("all");loadStations(true);}));
   searchInput.addEventListener("input",()=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>{state.view="all";setActiveNav("all");loadStations(true);},450);});
   loadMore.addEventListener("click",()=>{state.offset+=state.limit;loadStations(false);});
   $("favoritesButton").addEventListener("click",()=>{state.view=state.view==="favorites"?"all":"favorites";if(state.view==="favorites"){searchInput.value="";countrySelect.value="";genreSelect.value="";}loadStations(true);});
-  $("settingsButton").addEventListener("click",()=>toast("неРадио · каталог Radio Browser"));
-  audio.volume=.8;loadFilters().then(()=>loadStations(true));
+  loadFilters().then(()=>loadStations(true));
 })();
